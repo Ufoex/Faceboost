@@ -89,7 +89,7 @@
     <string name="messenger_package_label">套件名稱</string>
     <string name="messenger_package_save">儲存</string>
     <string name="messenger_package_reset">重設</string>
-    <string name="saved_to_movies">已儲存至 Movies/Materialbook</string>
+    <string name="saved_to_movies">已儲存至 Movies/Faceboost</string>
     <string name="text_copied_to_clipboard">文字已複製到剪貼簿</string>
     <string name="hide_nav_bar_title">隱藏導覽列</string>
     <string name="hide_nav_bar_desc">隱藏螢幕上的按鈕或手勢線；從底部邊緣滑動即可顯示</string>

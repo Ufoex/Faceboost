@@ -88,7 +88,7 @@
     <string name="messenger_package_label">Nom du paquet</string>
     <string name="messenger_package_save">Enregistrer</string>
     <string name="messenger_package_reset">Réinitialiser</string>
-    <string name="saved_to_movies">Enregistré dans Movies/Materialbook</string>
+    <string name="saved_to_movies">Enregistré dans Movies/Faceboost</string>
     <string name="text_copied_to_clipboard">Texte copié dans le presse-papiers</string>
     <string name="hide_nav_bar_title">Masquer la barre de navigation</string>
     <string name="hide_nav_bar_desc">Masque les boutons à l\'écran ou la ligne de gestes ; balayez depuis le bord inférieur pour l\'afficher</string>

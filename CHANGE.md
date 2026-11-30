@@ -52,6 +52,7 @@
 * Fix: Opening Reels from the tab starts at the first reel instead of where you left off (which could be the end, still loading, a black screen). A reel opened from a card or a link still opens on that reel.
 * Fix: Downloading a reel no longer moves the viewer to the next reel (the download's seek to the end counted as the reel ending with auto-scroll on), and the video saved is the one on screen, not a neighbouring reel's.
 * Tweak: The download button presses like the other reel buttons and pulses until the file is saved, with its arrow staying centred in the circle.
+* Tweak: Downloaded videos are now saved in Movies/Faceboost (was Movies/Materialbook); the files already saved stay in the old folder.
 * Feature: Use only built-in scripts (Settings, off by default): never downloads page scripts, only the copies inside the app run.
 * Tweak: Releases are now numbered 1.2.x.
 * Feature: A Settings gear in the reel viewer, and the gear in the Messages layer header now opens Settings.

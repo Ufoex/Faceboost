@@ -94,7 +94,7 @@
     <string name="messenger_package_label">Nombre del paquete</string>
     <string name="messenger_package_save">Guardar</string>
     <string name="messenger_package_reset">Restablecer</string>
-    <string name="saved_to_movies">Guardado en Movies/Materialbook</string>
+    <string name="saved_to_movies">Guardado en Movies/Faceboost</string>
     <string name="hide_nav_bar_title">Ocultar barra de navegación</string>
     <string name="hide_nav_bar_desc">Oculta los botones en pantalla o la línea de gestos; desliza desde el borde inferior para mostrarla</string>
     <string name="keep_in_memory_title">Mantener la app en memoria</string>

@@ -95,7 +95,7 @@
     <string name="messenger_package_label">Package name</string>
     <string name="messenger_package_save">Save</string>
     <string name="messenger_package_reset">Reset</string>
-    <string name="saved_to_movies">Saved to Movies/Materialbook</string>
+    <string name="saved_to_movies">Saved to Movies/Faceboost</string>
     <string name="text_copied_to_clipboard">Text copied to clipboard</string>
     <string name="hide_nav_bar_title">Hide navigation bar</string>
     <string name="hide_nav_bar_desc">Hides the on-screen buttons or the gesture line; swipe from the bottom edge to show it</string>

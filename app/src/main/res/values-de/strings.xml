@@ -88,7 +88,7 @@
     <string name="messenger_package_label">Paketname</string>
     <string name="messenger_package_save">Speichern</string>
     <string name="messenger_package_reset">Zurücksetzen</string>
-    <string name="saved_to_movies">Gespeichert unter Movies/Materialbook</string>
+    <string name="saved_to_movies">Gespeichert unter Movies/Faceboost</string>
     <string name="text_copied_to_clipboard">Text in die Zwischenablage kopiert</string>
     <string name="hide_nav_bar_title">Navigationsleiste ausblenden</string>
     <string name="hide_nav_bar_desc">Blendet die Bildschirmtasten oder die Gestenlinie aus; vom unteren Rand wischen, um sie anzuzeigen</string>

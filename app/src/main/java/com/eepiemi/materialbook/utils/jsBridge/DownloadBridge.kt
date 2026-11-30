@@ -480,7 +480,7 @@ class DownloadBridge(private val context: Context, private val onFinished: () ->
                 put(MediaStore.Video.Media.MIME_TYPE, mimeType)
                 put(
                     MediaStore.Video.Media.RELATIVE_PATH,
-                    Environment.DIRECTORY_MOVIES + "/Materialbook"
+                    Environment.DIRECTORY_MOVIES + "/Faceboost"
                 )
                 put(MediaStore.Video.Media.IS_PENDING, 1)
             }
@@ -501,7 +501,7 @@ class DownloadBridge(private val context: Context, private val onFinished: () ->
             resolver.update(uri, contentValues, null, null)
         } else {
             val videosDir = Environment.getExternalStoragePublicDirectory(
-                Environment.DIRECTORY_MOVIES + "/Materialbook"
+                Environment.DIRECTORY_MOVIES + "/Faceboost"
             )
             if (!videosDir.exists()) videosDir.mkdirs()
             val file = File(videosDir, fileName)
@@ -618,7 +618,7 @@ class DownloadBridge(private val context: Context, private val onFinished: () ->
                     MediaStore.Downloads.EXTERNAL_CONTENT_URI
                 }
                 val relativePath = if (isVideo) {
-                    Environment.DIRECTORY_MOVIES + "/Materialbook"
+                    Environment.DIRECTORY_MOVIES + "/Faceboost"
                 } else {
                     Environment.DIRECTORY_DOWNLOADS
                 }
@@ -652,7 +652,7 @@ class DownloadBridge(private val context: Context, private val onFinished: () ->
                 }
             } else {
                 val dirName = if (isVideo) {
-                    Environment.DIRECTORY_MOVIES + "/Materialbook"
+                    Environment.DIRECTORY_MOVIES + "/Faceboost"
                 } else {
                     Environment.DIRECTORY_DOWNLOADS
                 }
