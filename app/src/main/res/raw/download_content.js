@@ -66,7 +66,7 @@
 
   const captureMediaUrl = (u) => {
     if (typeof u === "string" && MEDIA_URL_RE.test(u)) {
-      capturedMediaUrls.push({ url: u, at: Date.now() });
+      capturedMediaUrls.push({ url: u, at: Date.now(), owner: activeVideoEl });
       if (capturedMediaUrls.length > 50) capturedMediaUrls.shift();
       if (activeVideoEl) {
         let list = videoUrlByElement.get(activeVideoEl);
@@ -298,6 +298,9 @@
 
     if (visible.length === 0) return null;
     if (visible.length === 1) return visible[0];
+    // Reels keep their neighbours' videos in the page: the one most on screen is the one being watched.
+    const shown = (v) => { const r = v.getBoundingClientRect(); return Math.max(0, Math.min(r.right, innerWidth) - Math.max(r.left, 0)) * Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)); };
+    if (document.querySelector('.vscroller')) return visible.sort((a, b) => shown(b) - shown(a))[0];
 
     const viewerSelectors = [
       'div[role="dialog"]',
@@ -365,7 +368,7 @@
     // The muxed URL is not always requested against the active element's
     // fetch chain, so also pull recent captures from the global pool.
     const globalRecent = capturedMediaUrls
-      .filter((e) => Date.now() - e.at < 60000)
+      .filter((e) => Date.now() - e.at < 60000 && (!e.owner || e.owner === videoEl))   // not another reel's (preloaded next/previous)
       .sort((a, b) => b.at - a.at);
     globalRecent.forEach((e) => push(e.url, classifyMediaUrl(e.url)));
 
@@ -433,6 +436,7 @@
       if (finished) return;
       finished = true;
       if (timer) clearInterval(timer);
+      window.__mbNoAdvanceUntil = Date.now() + 1000;
       try {
         videoEl.muted = wasMuted;
         if (wasTime >= 0 && isFinite(wasTime)) videoEl.currentTime = wasTime;
@@ -446,6 +450,7 @@
       done(knownUrlFor(videoEl));
     };
 
+    window.__mbNoAdvanceUntil = Date.now() + 6000;   // autoscroll_reels.js: this seek to the end is not the reel ending
     try {
       activeVideoEl = videoEl;
       videoEl.muted = true;
@@ -473,6 +478,7 @@
     resolveVideoUrl(videoEl, (url) => {
       if (!url) {
         debugLog("No downloadable video URL found");
+        endBusy();
         if (dlHas("toast")) {
           dlCall("toast", "Impossible de récupérer l'URL vidéo. Relance la lecture puis réessaie.");
         }
@@ -626,7 +632,25 @@
 
     // Nothing found
     debugLog("No media content found to download");
+    endBusy();
   };
+
+  // The button pulses from the tap until the native side says the file is saved (or failed): window.__mbDownloadDone.
+  // The timeout is only a safety net for a save that never reports back.
+  let busyTimer = null;
+  const endBusy = () => {
+    clearTimeout(busyTimer);
+    const b = document.getElementById(DOWNLOAD_BTN_ID);
+    if (b) b.classList.remove("mb-busy");
+  };
+  const startBusy = () => {
+    const b = document.getElementById(DOWNLOAD_BTN_ID);
+    if (!b) return;
+    b.classList.add("mb-busy");
+    clearTimeout(busyTimer);
+    busyTimer = setTimeout(endBusy, 120000);
+  };
+  window.__mbDownloadDone = endBusy;
 
   // Create and manage download button
   const createDownloadButton = () => {
@@ -657,6 +681,15 @@
       #${DOWNLOAD_BTN_ID}.visible {
         display: flex !important;
       }
+      /* until the file is saved: pulses (background-color only: the arrow is the background image) */
+      #${DOWNLOAD_BTN_ID}.mb-busy {
+        animation: mb-dl-busy .9s ease-in-out infinite;
+        pointer-events: none;
+      }
+      @keyframes mb-dl-busy {
+        0%, 100% { transform: scale(1); background-color: rgba(0, 0, 0, 0.7); }
+        50% { transform: scale(.84); background-color: rgba(24, 119, 242, 0.9); }
+      }
     `;
 
     const style = document.createElement("style");
@@ -679,6 +712,7 @@
         currentContentContainer = findContentContainer(mediaElement);
       }
 
+      startBusy();
       extractAndDownloadMedia();
     });
 

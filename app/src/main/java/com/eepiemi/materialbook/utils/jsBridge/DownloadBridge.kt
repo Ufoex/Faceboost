@@ -78,7 +78,10 @@ fun downloadMimeType(mimeType: String): String? {
  * limits what is saved to photos and videos from Facebook's hosts.
  */
 fun installDownloadBridge(webView: WebView, context: Context) {
-    val bridge = DownloadBridge(context)
+    // The page's download button animates until the file is saved (or the save failed): download_content.js
+    val bridge = DownloadBridge(context) {
+        webView.post { webView.evaluateJavascript("window.__mbDownloadDone && window.__mbDownloadDone()", null) }
+    }
     if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
         webView.addJavascriptInterface(bridge, "DownloadBridge")
         return
@@ -99,7 +102,7 @@ fun installDownloadBridge(webView: WebView, context: Context) {
     }
 }
 
-class DownloadBridge(private val context: Context) {
+class DownloadBridge(private val context: Context, private val onFinished: () -> Unit = {}) {
     @JavascriptInterface
     @Suppress("unused")
     fun toast(message: String) {
@@ -111,7 +114,7 @@ class DownloadBridge(private val context: Context) {
     @JavascriptInterface
     @Suppress("unused")
     fun downloadUrl(raw: String, mimeType: String) {
-        if (downloadMimeType(mimeType) == null) return
+        if (downloadMimeType(mimeType) == null) { onFinished(); return }
         Thread {
             runCatching {
                 val candidates = parseCandidateUrls(raw)
@@ -190,7 +193,9 @@ class DownloadBridge(private val context: Context) {
                         Toast.LENGTH_SHORT
                     ).show()
                 }
+                onFinished()
             }.onFailure {
+                onFinished()
                 Handler(Looper.getMainLooper()).post {
                     Toast.makeText(
                         context,
@@ -552,6 +557,14 @@ class DownloadBridge(private val context: Context) {
     @JavascriptInterface
     @Suppress("unused")
     fun downloadBase64File(base64Data: String, mimeType: String) {
+        try {
+            saveBase64File(base64Data, mimeType)
+        } finally {
+            onFinished()
+        }
+    }
+
+    private fun saveBase64File(base64Data: String, mimeType: String) {
         runCatching {
             if (!base64Data.contains(",")) {
                 showToast(context.getString(R.string.download_failed_invalid_data))

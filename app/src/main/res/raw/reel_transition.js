@@ -102,7 +102,11 @@
     // Facebook keeps the reel list it had, and where it was left, for the same address: a card that opens a reel showed the last
     // one watched in the earlier visit (opened at 2, then 5, then 9 of the list...), not the one tapped. The reel whose id is
     // in the address is brought to the top of the viewer. Not once a finger is on the screen.
+    // Comments of a reel open with a pushState to the viewer's own address, from inside the viewer: coming back from them,
+    // Facebook has already put the list where it was, so the viewer must not be moved (it went to the reel of the address).
+    let fromComments = false, byLink = false;   // byLink: opened with a pushState to a reel/video address (a link or card)
     const showTargetReel = () => {
+        if (fromComments) return;
         const T = window.__mbTouch;
         if (T && (T.down || Date.now() - T.endAt < 1000)) return;
         const m = location.pathname.match(/\/(?:reel|videos)\/(?:[^/]+\/)?(\d{8,})\/?$/);
@@ -111,6 +115,15 @@
         const target = items.find(e => e.querySelector('[data-video-id="' + m[1] + '"]'));
         if (!target) return;
         if (Math.abs(target.getBoundingClientRect().top - target.parentElement.getBoundingClientRect().top) > 3) target.scrollIntoView({ behavior: 'instant', block: 'start' });
+    };
+    // Opened from the Reels tab / videos section (no card tapped): Facebook puts back the position of the last visit, which can
+    // be far down the list (the end, still loading: a black screen). The viewer starts at its first reel.
+    const showFirstReel = () => {
+        if (fromComments) return;
+        const T = window.__mbTouch;
+        if (T && (T.down || Date.now() - T.endAt < 1000)) return;
+        const first = [...document.querySelectorAll('.vscroller > .vertically-snappable')].find(e => e.offsetHeight > 200 && getComputedStyle(e).display !== 'none');
+        if (first && Math.abs(first.getBoundingClientRect().top - first.parentElement.getBoundingClientRect().top) > 3) first.scrollIntoView({ behavior: 'instant', block: 'start' });
     };
     // Started the moment the address changes (Facebook navigates with pushState), before the viewer is drawn: a poll came
     // late and the cover showed at full brightness for a moment before the animation began.
@@ -171,6 +184,7 @@
         const now = inReel();
         // the viewer is gone and no history call told us (Facebook may have kept its own reference to them): close it from here
         if (!now && wasIn) closeViewer();
+        if (now && !wasIn && fromComments) setTimeout(() => { fromComments = false; }, 1100);
         if (now && !wasIn && (maybeStartHero(), heroEl)) {
             // the feed video's frame flies into the viewer (see the hero above)
             const c = card && Date.now() - card.t < 4000 ? card.r : null;
@@ -186,8 +200,10 @@
             root.style.opacity = '0';
             const go = () => {
                 if (!document.querySelector('.vertically-snappable video') && Date.now() - t0 < 1500) { requestAnimationFrame(go); return; }
-                showTargetReel();
-                [200, 500, 1000].forEach(ms => setTimeout(showTargetReel, ms));   // Facebook may put its remembered position back a moment later
+                const place = c || byLink ? showTargetReel : showFirstReel;
+                byLink = false;
+                place();
+                [200, 500, 1000].forEach(ms => setTimeout(place, ms));   // Facebook may put its remembered position back a moment later
                 root.style.opacity = '';
                 if (from) root.animate([{ clipPath: from, opacity: 0 }, { opacity: 1, offset: .6 }, { clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 1 }], { duration: 340, easing: 'cubic-bezier(.2,.8,.2,1)' });
                 else root.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
@@ -258,7 +274,7 @@
     };
     ['pushState', 'replaceState'].forEach(n => {
         const f = history[n];
-        history[n] = function() { const r = f.apply(this, arguments); maybeStartHero(); viewerClass(); closeViewer(); entering(); return r; };
+        history[n] = function() { if (n === 'pushState') { if (wasIn) fromComments = true; else if (/\/(reel|videos)\//.test(String(arguments[2] || ''))) byLink = true; } const r = f.apply(this, arguments); maybeStartHero(); viewerClass(); closeViewer(); entering(); return r; };
     });
     window.addEventListener('popstate', () => { maybeStartHero(); viewerClass(); closeViewer(); entering(); });
     // A normal video opens the same viewer on a /videos/ address, which counts as the viewer only once its reel is drawn:

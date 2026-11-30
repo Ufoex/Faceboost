@@ -48,6 +48,10 @@
 * Feature: "Share via..." row in Facebook's share sheet, under Copy link: it copies the post's link and hands it to Android's share sheet.
 * Feature: "Copy without mention" row in a comment's options (hold the comment), under Copy: it shows when the comment starts with mentions (the blue names) and copies its text without them. It works from the comment's own text, so it may not be perfect on every comment.
 * Fix: The "Share via..." and "Copy without mention" labels follow the language Facebook is shown in, not the phone's.
+* Fix: Going back from a reel's comments leaves you on the same reel instead of jumping to the first one.
+* Fix: Opening Reels from the tab starts at the first reel instead of where you left off (which could be the end, still loading, a black screen). A reel opened from a card or a link still opens on that reel.
+* Fix: Downloading a reel no longer moves the viewer to the next reel (the download's seek to the end counted as the reel ending with auto-scroll on), and the video saved is the one on screen, not a neighbouring reel's.
+* Tweak: The download button presses like the other reel buttons and pulses until the file is saved, with its arrow staying centred in the circle.
 * Feature: Use only built-in scripts (Settings, off by default): never downloads page scripts, only the copies inside the app run.
 * Tweak: Releases are now numbered 1.2.x.
 * Feature: A Settings gear in the reel viewer, and the gear in the Messages layer header now opens Settings.

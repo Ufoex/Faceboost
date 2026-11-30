@@ -26,7 +26,7 @@
 
     let lastAdvance = 0;
     const advance = (v) => {
-        if (Date.now() - lastAdvance < 1500) return;
+        if (Date.now() - lastAdvance < 1500 || Date.now() < (window.__mbNoAdvanceUntil || 0)) return;
         // Not while a finger is on the screen, or just was: moving the list under it made the reel jump to the next
         // one halfway through a swipe.
         const T = window.__mbTouch;

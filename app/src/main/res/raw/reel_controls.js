@@ -226,7 +226,10 @@
         'html.mb-in-reels #materialbook-global-downloader:not([data-mb-placed]){opacity:0 !important}' +
         // icons hidden: only the eye stays
         'html.mb-hide-reel-ui #mb-reel-fit,html.mb-hide-reel-ui #mb-reel-auto,html.mb-hide-reel-ui #mb-reel-audio,html.mb-hide-reel-ui #materialbook-global-downloader{opacity:0 !important;pointer-events:none !important}' +
-        '#mb-reel-hide:active,#mb-reel-fit:active,#mb-reel-auto:active,#mb-reel-audio:active,#materialbook-global-downloader:active{transform:scale(.82);background:rgba(255,255,255,.28) !important}';
+        '#mb-reel-hide:active,#mb-reel-fit:active,#mb-reel-auto:active,#mb-reel-audio:active,#materialbook-global-downloader:active{transform:scale(.82);background-color:rgba(255,255,255,.28) !important}' +
+        // background-color, not the `background` shorthand: on the download button (its arrow is the background image) the
+        // shorthand reset the image's position and it slid back to the centre; no square tap highlight over the round shape
+        '#materialbook-global-downloader{-webkit-tap-highlight-color:transparent}';
     document.addEventListener('click', (e) => {
         const b = e.target.closest && e.target.closest(BTN_SEL);
         if (b) b.animate([{ transform: 'scale(.8)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 260, easing: 'ease-out' });
@@ -746,6 +749,9 @@
             const swiping = (T && (T.down || Date.now() - T.endAt < 700)) || (it0 && it0.parentElement && Math.abs(it0.getBoundingClientRect().top - it0.parentElement.getBoundingClientRect().top) > 3);
             if (!(swiping && items.every(b => b.style.left))) layoutBtns(items, baseTop, baseLeft);
             markIcons(active);
+        } else if (inReels) {
+            // No video on screen for a moment (the download seeks the video, a reel is being swapped): the buttons stay where they
+            // are. Clearing the download button's place sent it back to its corner and it slid to its cell again.
         } else {
             if (editing) endEdit(false);
             const dl0 = document.getElementById(DLID);
