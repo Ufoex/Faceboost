@@ -1,7 +1,6 @@
 <resources>
 
     <!-- Bottom Text and Buttons -->
-    <string name="apply_immediately">Apply Immediately?</string>
     <string name="remove_ads_title">Remove ads</string>
     <string name="download_content_title">Download contents</string>
     <string name="copy_to_clipboard_title">Copy to clipboard</string>
@@ -52,6 +51,7 @@
     <string name="saved_to_downloads">Saved to Downloads</string>
     <string name="download_failed_invalid_data">Download failed: Invalid data</string>
     <string name="failed_to_save_file">Failed to save file</string>
+    <string name="video_download_unavailable">This video can\'t be downloaded</string>
     <string name="image_copied_to_clipboard">Image copied to clipboard</string>
     <string name="copy_failed_invalid_data">Copy failed: Invalid data</string>
     <string name="copy_failed_invalid_image">Copy failed: Invalid image</string>
@@ -62,7 +62,6 @@
     <string name="people_you_may_know">People you may know</string>
     <string name="groups">Groups</string>
     <string name="enable_material_you_theming_for_facebook">Enable Material You theming for Facebook</string>
-    <string name="enable_pure_black_theme_for_amoled_displays">Enable pure black theme. Needs \'Dark mode\' to work</string>
     <string name="keep_the_navigation_bar_visible_while_scrolling">Keep the navigation bar visible while scrolling</string>
     <string name="lock_orientation_desc">Prevent the screen from rotating</string>
     <string name="hide_system_bars_for_a_fullscreen_experience">Hide system bars for a fullscreen experience</string>
@@ -120,10 +119,6 @@
     <string name="reel_fit_desc">Fit the whole video on screen without cropping, with a button in the viewer to switch it off temporarily</string>
     <string name="open_links_in_tab_title">Open web links in a Custom Tab</string>
     <string name="open_links_in_tab_desc">Links to other websites open in your browser\'s tab over the app, with the browser\'s own login, not Facebook\'s</string>
-    <string name="keep_screen_on_title">Keep screen on</string>
-    <string name="keep_screen_on_off">Keep screen on: off (tap to change)</string>
-    <string name="keep_screen_on_video">Keep screen on: while a video plays (tap to change)</string>
-    <string name="keep_screen_on_always">Keep screen on: always while the app is open (tap to change)</string>
     <string name="export_settings_title">Export settings</string>
     <string name="export_settings_desc">Save your settings to a file</string>
     <string name="import_settings_title">Import settings</string>
@@ -164,4 +159,8 @@
     <string name="settings_cat_data">Backup and updates</string>
     <string name="settings_cat_options">%1$d options</string>
     <string name="hide_ai_posts_title">AI-generated posts</string>
+    <string name="keep_screen_on_title">Keep screen on</string>
+    <string name="keep_screen_on_off">Off</string>
+    <string name="keep_screen_on_video">While a video plays</string>
+    <string name="keep_screen_on_always">Always (while the app is open)</string>
 </resources>

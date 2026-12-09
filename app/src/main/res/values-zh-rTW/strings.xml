@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="apply_immediately">立即應用？</string>
     <string name="remove_ads_title">移除廣告</string>
     <string name="download_content_title">下載內容</string>
     <string name="desktop_layout_title">桌面佈局</string>
@@ -19,7 +18,6 @@
     <string name="stories">限時動態</string>
     <string name="people_you_may_know">可能認識的人</string>
     <string name="groups">社團</string>
-    <string name="enable_pure_black_theme_for_amoled_displays">啟用純黑主題，需要「深色模式」</string>
     <string name="keep_the_navigation_bar_visible_while_scrolling">捲動時保持導覽列可見</string>
     <string name="hide_system_bars_for_a_fullscreen_experience">隱藏系統列以進入全螢幕</string>
     <string name="force_desktop_layout_may_not_be_suitable_for_smaller_display">強制桌面佈局，不適用於小螢幕</string>
@@ -114,10 +112,6 @@
     <string name="reel_fit_desc">完整顯示影片而不裁切，並在播放器中提供按鈕可暫時關閉</string>
     <string name="open_links_in_tab_title">在自訂分頁中開啟網頁連結</string>
     <string name="open_links_in_tab_desc">連到其他網站的連結會在應用程式上方的瀏覽器分頁中開啟，使用瀏覽器自己的登入而非 Facebook 的</string>
-    <string name="keep_screen_on_title">保持螢幕開啟</string>
-    <string name="keep_screen_on_off">保持螢幕開啟：關閉（點一下切換）</string>
-    <string name="keep_screen_on_video">保持螢幕開啟：影片播放時（點一下切換）</string>
-    <string name="keep_screen_on_always">保持螢幕開啟：應用程式開啟時一律保持（點一下切換）</string>
     <string name="export_settings_title">匯出設定</string>
     <string name="export_settings_desc">將設定儲存為檔案</string>
     <string name="import_settings_title">匯入設定</string>
@@ -147,4 +141,8 @@
     <string name="app_lock_unlock">解鎖</string>
     <string name="app_lock_verify">請確認是你本人以開啟應用程式鎖定</string>
     <string name="messages_close">關閉訊息</string>
+    <string name="keep_screen_on_title">保持螢幕開啟</string>
+    <string name="keep_screen_on_off">關閉</string>
+    <string name="keep_screen_on_video">播放影片時</string>
+    <string name="keep_screen_on_always">一律（應用程式開啟時）</string>
 </resources>

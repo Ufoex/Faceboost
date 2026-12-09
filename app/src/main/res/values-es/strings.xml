@@ -1,5 +1,4 @@
 <resources>
-    <string name="apply_immediately">¿Aplicar inmediatamente?</string>
     <string name="remove_ads_title">Eliminar anuncios</string>
     <string name="download_content_title">Descargar contenido</string>
     <string name="copy_to_clipboard_title">Copiar al portapapeles</string>
@@ -28,7 +27,6 @@
     <string name="stories">Stories</string>
     <string name="people_you_may_know">Personas que puedes conocer</string>
     <string name="groups">Grupos</string>
-    <string name="enable_pure_black_theme_for_amoled_displays">Activar tema negro puro. Requiere \'Modo oscuro\'.</string>
     <string name="keep_the_navigation_bar_visible_while_scrolling">Mantener la barra de navegación visible al desplazarse</string>
     <string name="hide_system_bars_for_a_fullscreen_experience">Ocultar barras del sistema para experiencia de pantalla completa</string>
     <string name="force_desktop_layout_may_not_be_suitable_for_smaller_display">Forzar diseño de escritorio. Puede no ser adecuado para pantallas pequeñas.</string>
@@ -118,10 +116,6 @@
     <string name="reel_fit_desc">Ajusta el video completo a la pantalla sin recortar, con un botón en el visor para desactivarlo temporalmente</string>
     <string name="open_links_in_tab_title">Abrir enlaces web en una pestaña personalizada</string>
     <string name="open_links_in_tab_desc">Los enlaces a otros sitios se abren en la pestaña de tu navegador sobre la app, con su propia sesión y no la de Facebook</string>
-    <string name="keep_screen_on_title">Mantener pantalla encendida</string>
-    <string name="keep_screen_on_off">Pantalla encendida: apagado (toca para cambiar)</string>
-    <string name="keep_screen_on_video">Pantalla encendida: mientras se reproduce un video (toca para cambiar)</string>
-    <string name="keep_screen_on_always">Pantalla encendida: siempre con la app abierta (toca para cambiar)</string>
     <string name="export_settings_title">Exportar ajustes</string>
     <string name="export_settings_desc">Guarda tus ajustes en un archivo</string>
     <string name="import_settings_title">Importar ajustes</string>
@@ -162,4 +156,8 @@
     <string name="settings_cat_data">Copia y actualizaciones</string>
     <string name="settings_cat_options">%1$d opciones</string>
     <string name="hide_ai_posts_title">Publicaciones hechas con IA</string>
+    <string name="keep_screen_on_title">Mantener la pantalla encendida</string>
+    <string name="keep_screen_on_off">Desactivado</string>
+    <string name="keep_screen_on_video">Mientras se reproduce un vídeo</string>
+    <string name="keep_screen_on_always">Siempre (mientras la app está abierta)</string>
 </resources>

@@ -1,5 +1,4 @@
 <resources>
-    <string name="apply_immediately">Aplicar imediatamente?</string>
     <string name="remove_ads_title">Remover anúncios</string>
     <string name="download_content_title">Baixar conteúdo</string>
     <string name="desktop_layout_title">Layout de desktop</string>
@@ -18,7 +17,6 @@
     <string name="stories">Stories</string>
     <string name="people_you_may_know">Pessoas que você pode conhecer</string>
     <string name="groups">Grupos</string>
-    <string name="enable_pure_black_theme_for_amoled_displays">Ativar tema preto puro. Requer \'Modo escuro\'.</string>
     <string name="keep_the_navigation_bar_visible_while_scrolling">Manter a barra de navegação visível ao rolar</string>
     <string name="hide_system_bars_for_a_fullscreen_experience">Ocultar barras do sistema para experiência em tela cheia</string>
     <string name="force_desktop_layout_may_not_be_suitable_for_smaller_display">Forçar layout de desktop. Pode não ser adequado para telas menores.</string>
@@ -113,10 +111,6 @@
     <string name="reel_fit_desc">Ajusta o vídeo inteiro à tela sem cortar, com um botão no visualizador para desativar temporariamente</string>
     <string name="open_links_in_tab_title">Abrir links da web em uma guia personalizada</string>
     <string name="open_links_in_tab_desc">Links para outros sites abrem na guia do seu navegador sobre o app, com o login do próprio navegador e não o do Facebook</string>
-    <string name="keep_screen_on_title">Manter a tela ligada</string>
-    <string name="keep_screen_on_off">Tela ligada: desativado (toque para alterar)</string>
-    <string name="keep_screen_on_video">Tela ligada: enquanto um vídeo toca (toque para alterar)</string>
-    <string name="keep_screen_on_always">Tela ligada: sempre com o app aberto (toque para alterar)</string>
     <string name="export_settings_title">Exportar configurações</string>
     <string name="export_settings_desc">Salve suas configurações em um arquivo</string>
     <string name="import_settings_title">Importar configurações</string>
@@ -146,4 +140,8 @@
     <string name="app_lock_unlock">Desbloquear</string>
     <string name="app_lock_verify">Confirme que é você para ativar o bloqueio do app</string>
     <string name="messages_close">Fechar mensagens</string>
+    <string name="keep_screen_on_title">Manter a tela ligada</string>
+    <string name="keep_screen_on_off">Desativado</string>
+    <string name="keep_screen_on_video">Enquanto um vídeo é reproduzido</string>
+    <string name="keep_screen_on_always">Sempre (enquanto o app está aberto)</string>
 </resources>

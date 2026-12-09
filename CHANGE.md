@@ -162,3 +162,8 @@ I REALLY hope you enjoy what has become the biggest project of my life! 🥹* Fi
 * Feature: With the reel icons hidden the video is centred on the whole screen, not under the hidden header strip.
 * Fix: With the icons hidden, the description and icons of the reel that was leaving came back for a moment when you swiped slowly, and the ones of the reel coming in showed up: the neighbouring reels are hidden too and what Facebook adds to a reel is hidden before it is painted.
 * Fix: The cover of a reel is no longer shown on top of the video, which made the reel's text show twice, offset, while it slid into place.
+* Feature: Merged the December 2026 AstryxBook changes: app lock when the screen turns off, block screenshots, clear the cache on leaving, start on Feeds, text size as a page zoom with optional text wrap, links opened in the app, native share, edit photos of a post, story and reel tools in the Messages layer, a developer options screen and a live check against Facebook. Faceboost's own features (copy without mention, the Faceboost download folder, the loading screen, update checks) are kept.
+* Fix: The feed's top bar and the posts no longer leave a gap under the tab bar after Facebook's layout change.
+* Fix: A long photo opened from the feed is shown whole the first time, not cut off until you reopen it.
+* Fix: The profile picture beside "What's on your mind" no longer stretches across the row on some starts.
+* Tweak: The feed asks for the next posts five screens ahead instead of thirty, so it keeps up with a fast scroll without loading hundreds of posts (less CPU and memory).

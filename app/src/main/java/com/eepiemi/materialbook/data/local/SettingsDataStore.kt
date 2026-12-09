@@ -10,6 +10,11 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.preferencesDataStore
+import com.astryx.book.data.local.exportSettingsJson
+import com.astryx.book.data.local.importSettingsJson
+import com.astryx.book.utils.AppLock
+import com.astryx.book.utils.KeepScreenOn
+import com.astryx.book.utils.TextZoom
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import com.eepiemi.materialbook.utils.DEFAULT_MESSENGER_PACKAGE
@@ -24,7 +29,6 @@ class SettingsDataStore(private val context: Context) {
         val DESKTOP_LAYOUT = booleanPreferencesKey("desktop_layout")
         val DESKTOP_ORIENTATION = stringPreferencesKey("desktop_orientation") // portrait | landscape | auto
         val HIDE_NAV_BAR = booleanPreferencesKey("hide_nav_bar")
-        val NOTIFY_POLL = booleanPreferencesKey("notify_poll")
         val IMMERSIVE_MODE = booleanPreferencesKey("immersive_mode")
         val STICKY_NAVBAR = booleanPreferencesKey("sticky_navbar")
         val AUTO_SCROLL_REELS = booleanPreferencesKey("auto_scroll_reels")
@@ -46,15 +50,25 @@ class SettingsDataStore(private val context: Context) {
         val HIDE_PEOPLE_YOU_MAY_KNOW = booleanPreferencesKey("hide_people_you_may_know")
         val HIDE_GROUPS = booleanPreferencesKey("hide_groups")
         val HIDE_AI_POSTS = booleanPreferencesKey("hide_ai_posts")
-        val APP_LOCK = booleanPreferencesKey("app_lock")
-        val TEXT_ZOOM = intPreferencesKey("text_zoom")
-        val OPEN_LINKS_IN_TAB = booleanPreferencesKey("open_links_in_tab")
-        val KEEP_SCREEN_ON = stringPreferencesKey("keep_screen_on")
         val BRAVE_BLOCK_LIST = booleanPreferencesKey("brave_block_list")
         val MESSAGES_DESKTOP = booleanPreferencesKey("messages_desktop")
+        val NATIVE_SHARE = booleanPreferencesKey("native_share")
         val PIP_ENABLED = booleanPreferencesKey("pip_enabled")
         val PIP_PORTRAIT_RATIO = stringPreferencesKey("pip_portrait_ratio")
         val PIP_LOCKSCREEN_AUDIO = booleanPreferencesKey("pip_lockscreen_audio")
+        val KEEP_SCREEN_ON = stringPreferencesKey("keep_screen_on")
+        val APP_LOCK = stringPreferencesKey("app_lock")
+        val TEXT_ZOOM = stringPreferencesKey("text_zoom")
+        val DEVELOPER_OPTIONS = booleanPreferencesKey("developer_options")
+        val WEBVIEW_DEBUGGING = booleanPreferencesKey("webview_debugging")
+        val OPEN_LINKS_IN_APP = booleanPreferencesKey("open_links_in_app")
+        val TEXT_WRAP_ON_ZOOM = booleanPreferencesKey("text_wrap_on_zoom")
+        val START_ON_FEEDS = booleanPreferencesKey("start_on_feeds")
+        val APP_LOCK_ON_SCREEN_OFF = booleanPreferencesKey("app_lock_on_screen_off")
+        val BLOCK_SCREENSHOTS = booleanPreferencesKey("block_screenshots")
+        val CLEAR_CACHE_ON_LEAVE = booleanPreferencesKey("clear_cache_on_leave")
+        val FACEBOOK_NOTIFICATIONS = booleanPreferencesKey("facebook_notifications")
+        val FACEBOOK_NOTIFICATION_TEXT = booleanPreferencesKey("facebook_notification_text")
 
         // Legacy: set by the old auto-desktop logic when it wrote desktop_layout
         // on the user's behalf. Only read by the migration below.
@@ -75,6 +89,30 @@ class SettingsDataStore(private val context: Context) {
     }
 
     val prefs = context.dataStore.data
+
+    /**
+     * Faceboost stored app_lock as a boolean and text_zoom as an int, AstryxBook as strings
+     * under the same names (reading the wrong type throws): convert what is stored, and carry
+     * the old open_links_in_tab choice over to open_links_in_app.
+     */
+    suspend fun migrateLegacyTypes() {
+        val legacy = prefs.first().asMap().mapKeys { it.key.name }
+        if (legacy["app_lock"] !is Boolean && legacy["text_zoom"] !is Int && "open_links_in_tab" !in legacy) return
+        context.dataStore.edit {
+            (legacy["app_lock"] as? Boolean)?.let { on ->
+                it.remove(booleanPreferencesKey("app_lock"))
+                if (on) it[APP_LOCK] = AppLock.IMMEDIATELY
+            }
+            (legacy["text_zoom"] as? Int)?.let { zoom ->
+                it.remove(intPreferencesKey("text_zoom"))
+                if (zoom.toString() in TextZoom.ALL) it[TEXT_ZOOM] = zoom.toString()
+            }
+            (legacy["open_links_in_tab"] as? Boolean)?.let { tab ->
+                it.remove(booleanPreferencesKey("open_links_in_tab"))
+                if (tab) it[OPEN_LINKS_IN_APP] = true
+            }
+        }
+    }
 
     suspend fun migrateLegacyAutoDesktop() {
         if (prefs.first().contains(LEGACY_REVERT_DESKTOP)) {
@@ -108,11 +146,6 @@ class SettingsDataStore(private val context: Context) {
     val hideNavBar = context.dataStore.data.map { it[HIDE_NAV_BAR] ?: false }
     suspend fun setHideNavBar(hideNavBar: Boolean) {
         context.dataStore.edit { it[HIDE_NAV_BAR] = hideNavBar }
-    }
-
-    val notifyPoll = context.dataStore.data.map { it[NOTIFY_POLL] ?: false }
-    suspend fun setNotifyPoll(notifyPoll: Boolean) {
-        context.dataStore.edit { it[NOTIFY_POLL] = notifyPoll }
     }
 
     val immersiveMode = context.dataStore.data.map { it[IMMERSIVE_MODE] ?: false}
@@ -164,24 +197,6 @@ class SettingsDataStore(private val context: Context) {
     val reelSkipSeconds = context.dataStore.data.map { it[REEL_SKIP_SECONDS] ?: 10 }
     suspend fun setReelSkipSeconds(v: Int) { context.dataStore.edit { it[REEL_SKIP_SECONDS] = v } }
 
-    // Page text size in percent (85..150, 100 = as Facebook draws it).
-    val textZoom = context.dataStore.data.map { it[TEXT_ZOOM] ?: 100 }
-    suspend fun setTextZoom(v: Int) { context.dataStore.edit { it[TEXT_ZOOM] = v } }
-    val appLock = context.dataStore.data.map { it[APP_LOCK] ?: false }
-    suspend fun setAppLock(v: Boolean) { context.dataStore.edit { it[APP_LOCK] = v } }
-    val openLinksInTab = context.dataStore.data.map { it[OPEN_LINKS_IN_TAB] ?: false }
-    suspend fun setOpenLinksInTab(v: Boolean) { context.dataStore.edit { it[OPEN_LINKS_IN_TAB] = v } }
-    // "off", "video" (while a video plays) or "always" (while the app is on screen)
-    val keepScreenOn = context.dataStore.data.map { it[KEEP_SCREEN_ON] ?: "off" }
-    suspend fun setKeepScreenOn(v: String) { context.dataStore.edit { it[KEEP_SCREEN_ON] = v } }
-
-    suspend fun exportSettings(): String = exportSettingsJson(context.dataStore.data.first())
-    suspend fun importSettings(json: String): Int {
-        var applied = 0
-        context.dataStore.edit { applied = importSettingsJson(json, it) }
-        return applied
-    }
-
     val collapsingToolbar = context.dataStore.data.map { it[COLLAPSING_TOOLBAR] ?: true }
     suspend fun setCollapsingToolbar(collapsingToolbar: Boolean) {
         context.dataStore.edit { it[COLLAPSING_TOOLBAR] = collapsingToolbar }
@@ -190,6 +205,12 @@ class SettingsDataStore(private val context: Context) {
     val pinchToZoom = context.dataStore.data.map { it[PINCH_TO_ZOOM] ?: false }
     suspend fun setPinchToZoom(pinchToZoom: Boolean) {
         context.dataStore.edit { it[PINCH_TO_ZOOM] = pinchToZoom }
+    }
+
+    // Off by default; only takes effect while pinch to zoom is on (text_wrap.js).
+    val textWrapOnZoom = context.dataStore.data.map { it[TEXT_WRAP_ON_ZOOM] ?: false }
+    suspend fun setTextWrapOnZoom(enabled: Boolean) {
+        context.dataStore.edit { it[TEXT_WRAP_ON_ZOOM] = enabled }
     }
 
     val materialYou = context.dataStore.data.map { it[MATERIAL_YOU] ?: false }
@@ -232,6 +253,12 @@ class SettingsDataStore(private val context: Context) {
         context.dataStore.edit { it[MESSAGES_DESKTOP] = messagesDesktop }
     }
 
+    // The app's own share screen for photos shared to Your story or Feed (on by default).
+    val nativeShare = context.dataStore.data.map { it[NATIVE_SHARE] ?: true }
+    suspend fun setNativeShare(nativeShare: Boolean) {
+        context.dataStore.edit { it[NATIVE_SHARE] = nativeShare }
+    }
+
     val hideGroups = context.dataStore.data.map { it[HIDE_GROUPS] ?: false }
     suspend fun setHideGroups(hideGroups: Boolean) {
         context.dataStore.edit { it[HIDE_GROUPS] = hideGroups }
@@ -266,5 +293,89 @@ class SettingsDataStore(private val context: Context) {
     val messengerPackage = context.dataStore.data.map { it[MESSENGER_PACKAGE] ?: DEFAULT_MESSENGER_PACKAGE }
     suspend fun setMessengerPackage(messengerPackage: String) {
         context.dataStore.edit { it[MESSENGER_PACKAGE] = messengerPackage }
+    }
+
+    // One of KeepScreenOn's values; off by default, like Android's own screen timeout.
+    val keepScreenOn = context.dataStore.data.map { it[KEEP_SCREEN_ON] ?: KeepScreenOn.OFF }
+    suspend fun setKeepScreenOn(mode: String) {
+        context.dataStore.edit { it[KEEP_SCREEN_ON] = mode }
+    }
+
+    // One of AppLock's values; off by default.
+    val appLock = context.dataStore.data.map { it[APP_LOCK] ?: AppLock.OFF }
+    suspend fun setAppLock(mode: String) {
+        context.dataStore.edit { it[APP_LOCK] = mode }
+    }
+
+    // Off by default: with app lock on, turning the screen off locks the app at once instead
+    // of after the lock's grace period.
+    val appLockOnScreenOff = context.dataStore.data.map { it[APP_LOCK_ON_SCREEN_OFF] ?: false }
+    suspend fun setAppLockOnScreenOff(enabled: Boolean) {
+        context.dataStore.edit { it[APP_LOCK_ON_SCREEN_OFF] = enabled }
+    }
+
+    // Off by default: screenshots, screen recording and casting show the app as black.
+    val blockScreenshots = context.dataStore.data.map { it[BLOCK_SCREENSHOTS] ?: false }
+    suspend fun setBlockScreenshots(enabled: Boolean) {
+        context.dataStore.edit { it[BLOCK_SCREENSHOTS] = enabled }
+    }
+
+    // Off by default: the WebView's HTTP cache is emptied each time the app goes out of sight.
+    val clearCacheOnLeave = context.dataStore.data.map { it[CLEAR_CACHE_ON_LEAVE] ?: false }
+    suspend fun setClearCacheOnLeave(enabled: Boolean) {
+        context.dataStore.edit { it[CLEAR_CACHE_ON_LEAVE] = enabled }
+    }
+
+    // Off by default: no background checks for Facebook's unread counts (FacebookCountsWorker).
+    val facebookNotifications = context.dataStore.data.map { it[FACEBOOK_NOTIFICATIONS] ?: false }
+    suspend fun setFacebookNotifications(enabled: Boolean) {
+        context.dataStore.edit { it[FACEBOOK_NOTIFICATIONS] = enabled }
+    }
+
+    // Off by default: Facebook notifications show counts only, not what the notifications say.
+    val facebookNotificationText = context.dataStore.data.map { it[FACEBOOK_NOTIFICATION_TEXT] ?: false }
+    suspend fun setFacebookNotificationText(enabled: Boolean) {
+        context.dataStore.edit { it[FACEBOOK_NOTIFICATION_TEXT] = enabled }
+    }
+
+    // Off by default: the app opens on Facebook's Home feed, as Facebook orders it.
+    val startOnFeeds = context.dataStore.data.map { it[START_ON_FEEDS] ?: false }
+    suspend fun setStartOnFeeds(enabled: Boolean) {
+        context.dataStore.edit { it[START_ON_FEEDS] = enabled }
+    }
+
+    // One of TextZoom's values; 100% by default.
+    val textZoom = context.dataStore.data.map { it[TEXT_ZOOM] ?: TextZoom.DEFAULT }
+    suspend fun setTextZoom(zoom: String) {
+        context.dataStore.edit { it[TEXT_ZOOM] = zoom }
+    }
+
+    // Hidden until the version in Settings is tapped seven times.
+    val developerOptions = context.dataStore.data.map { it[DEVELOPER_OPTIONS] ?: false }
+    suspend fun setDeveloperOptions(enabled: Boolean) {
+        context.dataStore.edit { it[DEVELOPER_OPTIONS] = enabled }
+    }
+
+    // Off by default: with it on, anyone with USB debugging access can inspect and drive the
+    // logged-in page (chrome://inspect). Debug builds always allow it.
+    val webViewDebugging = context.dataStore.data.map { it[WEBVIEW_DEBUGGING] ?: false }
+    suspend fun setWebViewDebugging(enabled: Boolean) {
+        context.dataStore.edit { it[WEBVIEW_DEBUGGING] = enabled }
+    }
+
+    // Off by default: web links leave the app for the browser, as before.
+    val openLinksInApp = context.dataStore.data.map { it[OPEN_LINKS_IN_APP] ?: false }
+    suspend fun setOpenLinksInApp(enabled: Boolean) {
+        context.dataStore.edit { it[OPEN_LINKS_IN_APP] = enabled }
+    }
+
+    /** All settings as an export file (see SettingsBackup). */
+    suspend fun exportJson(): String = exportSettingsJson(prefs.first())
+
+    /** Applies an export file; returns how many settings it set. Throws on a file that isn't one. */
+    suspend fun importJson(json: String): Int {
+        var applied = 0
+        context.dataStore.edit { applied = importSettingsJson(json, it) }
+        return applied
     }
 }

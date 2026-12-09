@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- See values/privacy_strings.xml. -->
+<resources>
+    <string name="app_lock_off">關閉</string>
+    <string name="app_lock_immediately">離開後立即鎖定</string>
+    <string name="app_lock_after_1_min">離開 1 分鐘後鎖定</string>
+    <string name="app_lock_after_5_min">離開 5 分鐘後鎖定</string>
+    <string name="app_lock_after_15_min">離開 15 分鐘後鎖定</string>
+    <string name="app_lock_prompt_title">解鎖 %1$s</string>
+    <string name="app_lock_on_screen_off_title">關閉螢幕時鎖定</string>
+    <string name="app_lock_on_screen_off_summary">關閉螢幕會立即鎖定應用程式，不論上方設定的時間</string>
+    <string name="block_screenshots_title">封鎖螢幕截圖</string>
+    <string name="block_screenshots_summary">螢幕截圖、螢幕錄影、投放和最近使用的應用程式預覽中，應用程式會顯示為黑色</string>
+    <string name="clear_cache_on_leave_title">離開時清除快取</string>
+    <string name="clear_cache_on_leave_summary">每次離開時刪除應用程式快取的相片、影片和頁面。你會保持登入；頁面載入較慢且使用更多數據</string>
+    <string name="log_out_summary">從這個應用程式移除 Facebook 登入、Cookie、快取和網站資料</string>
+    <string name="log_out_confirm_title">要登出並清除資料嗎？</string>
+    <string name="log_out_confirm_text">你將在這個應用程式中登出 Facebook，其 Cookie、快取和網站資料將被清除。你的設定會保留。</string>
+    <string name="cancel">取消</string>
+</resources>

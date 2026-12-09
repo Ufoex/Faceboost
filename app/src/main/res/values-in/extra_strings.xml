@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Indonesian copy of values/extra_strings.xml (see the comment there). -->
+<resources>
+    <string name="text_size_title">Zoom halaman</string>
+    <string name="text_size_percent">%1$d%%</string>
+    <string name="text_size_default">%1$d%% (bawaan)</string>
+
+    <string name="share_page">Bagikan halaman ini</string>
+    <string name="share_only_links">Hanya tautan yang dapat dibagikan ke Facebook</string>
+
+    <string name="shortcut_messages">Pesan</string>
+    <string name="shortcut_notifications">Notifikasi</string>
+    <string name="shortcut_marketplace">Marketplace</string>
+
+    <string name="app_version">%1$s %2$s</string>
+    <string name="developer_options_enabled">Opsi pengembang aktif</string>
+    <string name="webview_debugging_title">Debugging WebView</string>
+    <string name="webview_debugging_summary">Izinkan komputer dengan debugging USB memeriksa dan mengontrol halaman (chrome://inspect). Matikan setelah selesai.</string>
+    <string name="ads_hidden_title">Iklan yang dihapus</string>
+    <string name="ads_hidden_summary">Feed: %1$d · Reels: %2$d, sejak aplikasi dibuka</string>
+    <string name="external_link_title">Buka di aplikasi lain?</string>
+    <string name="external_link_open">Buka</string>
+    <string name="open_links_title">Buka tautan Facebook di sini</string>
+    <string name="open_links_summary">Pilih tautan Facebook mana yang terbuka di aplikasi ini, bukan di browser</string>
+    <string name="open_web_links_in_app_title">Buka tautan web di aplikasi</string>
+    <string name="open_web_links_in_app_summary">Tampilkan di tab browser di atas aplikasi alih-alih berpindah aplikasi. Tab itu tidak memakai login Facebook Anda di sini.</string>
+    <string name="export_settings_title">Ekspor pengaturan</string>
+    <string name="export_settings_summary">Simpan pengaturan Anda ke sebuah berkas</string>
+    <string name="import_settings_title">Impor pengaturan</string>
+    <string name="import_settings_summary">Pulihkan pengaturan dari berkas yang diekspor</string>
+    <string name="settings_exported">Pengaturan diekspor</string>
+    <string name="settings_export_failed">Tidak dapat mengekspor pengaturan</string>
+    <string name="settings_import_failed">Itu bukan berkas pengaturan Astryxbook</string>
+    <plurals name="settings_imported">
+        <item quantity="other">%1$d pengaturan diimpor</item>
+    </plurals>
+    <!-- Settings sections -->
+    <string name="settings_section_feed">Umpan</string>
+    <string name="settings_section_appearance">Tampilan</string>
+    <string name="settings_section_video">Video</string>
+    <string name="settings_section_messages_links">Pesan dan tautan</string>
+    <string name="settings_section_privacy">Privasi dan keamanan</string>
+    <string name="settings_section_backup">Cadangan</string>
+    <string name="reload_to_apply">Muat ulang untuk menerapkan</string>
+    <string name="hide_from_feed_title">Sembunyikan dari umpan Anda</string>
+    <string name="amoled_black_summary">Latar belakang hitam pekat dalam mode gelap Facebook (menu Facebook › Mode gelap)</string>
+    <string name="text_size_layout_note">Memperbesar atau memperkecil halaman Facebook: teks, gambar, dan tombol bersamaan, sehingga tidak ada yang bertumpuk.</string>
+    <string name="app_lock_open_security_settings">Atur kunci layar di perangkat ini untuk menggunakan kunci aplikasi. Ketuk untuk membuka pengaturan keamanan.</string>
+    <string name="open_links_hint_text">Di layar berikutnya, ketuk Tambahkan tautan lalu pilih semua tautan Facebook.</string>
+    <string name="open_links_hint_continue">Lanjutkan</string>
+
+    <!-- Links into other apps -->
+    <string name="external_link_text">Tautan ini membuka aplikasi lain di ponsel Anda (%1$s).</string>
+    <string name="no_app_for_link">Tidak ada aplikasi di ponsel ini yang dapat membuka tautan ini</string>
+    <string name="messenger_link_title">Baca pesan Anda di sini?</string>
+    <string name="messenger_link_text">Facebook ingin membuka aplikasi Messenger. Dengan Pesan dalam mode desktop, Anda dapat membaca dan mengirim pesan di aplikasi ini.</string>
+    <string name="messenger_link_use_desktop">Gunakan mode desktop</string>
+    <string name="messenger_link_open_app">Buka Messenger</string>
+
+    <!-- Sharing and downloads -->
+    <string name="share_via">Bagikan melalui…</string>
+    <string name="navigate_back">Kembali</string>
+    <string name="ad_removed_title">Iklan dihapus</string>
+    <string name="ad_removed_text">Konten bersponsor telah dihapus</string>
+    <string name="pip_play">Putar</string>
+    <string name="pip_pause">Jeda</string>
+    <string name="download_open">Buka</string>
+    <string name="download_already_saved">Sudah ada di Unduhan</string>
+
+    <!-- Text wrap on zoom (shown under Pinch to zoom) -->
+    <string name="text_wrap_on_zoom_title">Bungkus teks saat diperbesar</string>
+    <string name="text_wrap_on_zoom_summary">Menyesuaikan teks yang Anda perbesar dengan layar, sehingga tidak perlu menggulir ke samping</string>
+
+    <!-- Start page (Feed section) -->
+    <string name="start_on_feeds_title">Mulai di Feeds</string>
+    <string name="start_on_feeds_summary">Buka aplikasi di Feeds Facebook, postingan terbaru lebih dulu, bukan di Beranda</string>
+
+    <!-- Facebook notifications (Notifications section) -->
+    <string name="settings_section_notifications">Notifikasi</string>
+    <string name="facebook_notifications_title">Notifikasi Facebook</string>
+    <string name="facebook_notifications_summary">Saat aplikasi ditutup, memeriksa notifikasi, pesan, dan permintaan pertemanan baru setiap 15 menit, menggunakan login Facebook Anda di aplikasi</string>
+    <string name="facebook_notifications_denied">Notifikasi untuk Astryxbook dimatikan di pengaturan Android</string>
+    <string name="facebook_notifications_channel">Notifikasi Facebook</string>
+    <!-- Share photos and videos into Facebook (share sheet entries and messages) -->
+    <string name="share_target_feed">Umpan</string>
+    <string name="share_target_profile_picture">Jadikan foto profil</string>
+    <string name="share_target_group">Grup Anda</string>
+    <string name="share_target_reel">Reels</string>
+    <string name="share_target_story">Cerita Anda</string>
+    <string name="share_media_nothing_feed">Hanya foto yang dapat diposting ke umpan dari sini. Video bisa ke cerita.</string>
+    <string name="share_media_nothing_story">Tidak ada yang bisa dibagikan: cerita menerima foto dan video.</string>
+    <string name="share_media_nothing_photos">Hanya foto yang dapat dibagikan di sini. Video bisa ke cerita atau reel.</string>
+    <string name="share_media_nothing_reel">Tidak ada yang bisa dibagikan: reel menerima video.</string>
+    <string name="story_panel_done">Selesai</string>
+    <plurals name="share_media_skipped">
+        <item quantity="other">%1$d item tidak disertakan (terlalu besar, terlalu banyak, atau jenisnya tidak didukung)</item>
+    </plurals>
+    <string name="share_media_no_composer">Tidak dapat membuka penyusun Facebook. Apakah Anda sudah login?</string>
+    <string name="share_media_failed">Halaman Facebook tidak menerima berkasnya. Coba tombol Foto miliknya sendiri.</string>
+    <string name="facebook_notification_text_title">Tampilkan isinya</string>
+    <string name="facebook_notification_text_summary">Menambahkan teks notifikasi Facebook baru (bukan obrolan). Disembunyikan di layar kunci</string>
+    <plurals name="facebook_new_notifications">
+        <item quantity="other">%1$s notifikasi baru di Facebook</item>
+    </plurals>
+    <plurals name="facebook_new_messages">
+        <item quantity="other">%1$s obrolan belum dibaca</item>
+    </plurals>
+    <plurals name="facebook_new_friend_requests">
+        <item quantity="other">%1$s permintaan pertemanan baru</item>
+    </plurals>
+    <string name="webview_update_title">Perbarui Android System WebView</string>
+    <string name="webview_update_text">Astryxbook menampilkan Facebook melalui Android System WebView, dan versi di ponsel ini (%1$s) terlalu lama: sebagian Facebook tidak akan berfungsi. Diperlukan versi %2$d atau yang lebih baru.</string>
+    <string name="webview_update_open">Perbarui</string>
+    <string name="webview_update_later">Nanti</string>
+    <string name="share_media_adding_one">Menambahkan foto Anda…</string>
+    <string name="share_media_adding_several">Menambahkan %1$d foto…</string>
+    <string name="send_post_pick_chat">Buka chat untuk mengirim postingan: tautannya akan masuk ke kotak pesan.</string>
+    <string name="send_post_cancel">Jangan kirim postingan</string>
+    <string name="posting_channel">Memposting</string>
+    <string name="story_posting">Memposting cerita Anda…</string>
+    <string name="story_posted">Cerita Anda sudah diposting</string>
+    <string name="posting_view">Lihat</string>
+    <string name="story_post_failed">Tidak dapat memposting cerita Anda. Ketuk untuk mencoba lagi.</string>
+    <string name="story_post_interrupted">Cerita Anda tidak diposting: aplikasi ditutup saat memposting.</string>
+    <string name="post_posting">Memposting postingan Anda…</string>
+    <string name="post_posted">Postingan Anda sudah diposting</string>
+    <string name="post_post_interrupted">Postingan Anda tidak diposting: aplikasi ditutup saat memposting.</string>
+    <string name="post_text_clip_label">Teks postingan</string>
+    <string name="post_text_copied">Teks disalin</string>
+    <string name="connection_retry">Coba lagi</string>
+    <string name="connection_auto_retry">Halaman akan dimuat ulang sendiri saat koneksi kembali.</string>
+    <string name="attach_title">Tambahkan dari</string>
+    <string name="attach_files">Foto dan file</string>
+    <string name="attach_take_photo">Ambil foto</string>
+    <string name="attach_record_video">Rekam video</string>
+    <string name="attach_camera_denied">Kamera tidak diizinkan, jadi tidak ada yang diambil.</string>
+    <string name="attach_no_camera">Aplikasi kamera tidak ditemukan.</string>
+    <string name="download_started">Menyimpan ke Download…</string>
+
+    <!-- The native share screen (NativeShareScreen) for a story or a feed post. -->
+    <string name="native_share_title_story">Cerita Anda</string>
+    <string name="native_share_title_feed">Buat postingan</string>
+    <string name="native_share_close">Tutup</string>
+    <string name="native_share_edit_in_facebook">Edit di Facebook</string>
+    <string name="native_share_add_text">Tambahkan teks</string>
+    <string name="native_share_done">Selesai</string>
+    <string name="native_share_text_background">Latar teks</string>
+    <string name="native_share_share_story">Bagikan ke cerita</string>
+    <string name="native_share_post">Posting</string>
+    <string name="native_share_caption_hint">Katakan sesuatu tentang ini…</string>
+    <string name="native_share_sharing_story">Membagikan cerita Anda…</string>
+    <string name="native_share_sharing_post">Memposting…</string>
+    <string name="native_share_failed">Tidak dapat dibagikan: halaman Facebook tidak merespons. Selesaikan di editor Facebook, atau tutup.</string>
+    <string name="native_share_page">%1$d dari %2$d</string>
+    <string name="native_share_render_failed">Tidak dapat menyiapkan foto dengan teksnya.</string>
+    <string name="native_share_alt_text">Teks alternatif</string>
+    <string name="native_share_alt_text_hint">Jelaskan foto untuk orang yang tidak dapat melihatnya</string>
+    <string name="native_share_ai_label">Label AI: dibuat dengan AI</string>
+    <string name="settings_section_sharing">Berbagi</string>
+    <string name="native_share_setting_title">Layar berbagi</string>
+    <string name="native_share_setting_desc">Foto yang dibagikan ke cerita atau feed Anda membuka layar berbagi aplikasi terlebih dahulu (teks, teks alternatif, label AI). Nonaktif: editor Facebook sendiri</string>
+    <string name="native_share_music">Musik</string>
+    <string name="native_share_music_preparing">Menyiapkan cerita Anda untuk musik…</string>
+    <string name="native_share_music_unavailable">Musik Facebook sedang tidak tersedia. Gunakan Edit di Facebook untuk menambahkannya di sana.</string>
+    <string name="native_share_music_search">Cari musik</string>
+    <string name="native_share_music_for_you">Untuk Anda</string>
+    <string name="native_share_music_loading">Memuat lagu…</string>
+    <string name="native_share_music_none">Tidak ada lagu</string>
+    <string name="native_share_music_play">Putar %1$s</string>
+    <string name="native_share_music_starts">Mulai di %1$s</string>
+    <string name="native_share_music_remove">Hapus musik</string>
+    <string name="native_share_music_pause">Jeda %1$s</string>
+    <string name="native_share_music_playing">Memutar %1$s</string>
+    <string name="native_share_music_paused">Dijeda</string>
+    <string name="native_share_music_moving">Memindahkan awal ke %1$s…</string>
+    <string name="native_share_music_clip_hint">Cerita Anda memutar %1$d detik yang disorot. Seret, atau ketuk lagunya, untuk memilih.</string>
+    <string name="native_share_music_start_failed">Tidak dapat memindahkan awal. Coba lagi.</string>
+    <string name="native_share_has_song">dengan lagu</string>
+    <string name="native_share_songs_missing_title">Beberapa foto tidak memiliki lagu</string>
+    <string name="native_share_songs_missing_text">%1$d dari %2$d foto akan dibagikan tanpa musik. Setiap foto adalah cerita tersendiri, dengan lagunya sendiri.</string>
+    <string name="native_share_songs_same">Gunakan “%1$s” untuk semua</string>
+    <string name="native_share_songs_choose">Pilih lagu untuk masing-masing</string>
+    <string name="native_share_songs_as_is">Bagikan apa adanya</string>
+    <string name="edit_post_photos">Edit foto</string>
+</resources>

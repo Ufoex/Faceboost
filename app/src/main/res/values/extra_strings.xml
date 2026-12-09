@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Strings for this fork's sharing, text size, text wrap, launcher shortcuts, link handling and developer settings.
+  Kept out of strings.xml, upstream's translation file, for the same reason as
+  brand_strings.xml: fewer merge conflicts on every upstream sync.
+-->
+<resources>
+    <string name="text_size_percent">%1$d%%</string>
+    <string name="text_size_default">%1$d%% (default)</string>
+
+    <string name="share_page">Share this page</string>
+    <string name="share_only_links">Only links can be shared to Facebook</string>
+
+
+    <string name="app_version">%1$s %2$s</string>
+    <string name="developer_options_enabled">Developer options are on</string>
+    <string name="webview_debugging_title">WebView debugging</string>
+    <string name="webview_debugging_summary">Let a computer with USB debugging inspect and control the page (chrome://inspect). Turn it off when you\'re done.</string>
+    <string name="ads_hidden_title">Ads removed</string>
+    <string name="ads_hidden_summary">Feed: %1$d · Reels: %2$d, since the app started</string>
+    <string name="open_web_links_in_app_title">Open web links in the app</string>
+    <string name="open_web_links_in_app_summary">Show them in a browser tab over the app instead of switching apps. The tab doesn\'t use your Facebook login here.</string>
+    <string name="export_settings_summary">Save your settings to a file</string>
+    <string name="import_settings_summary">Restore settings from an exported file</string>
+    <string name="settings_exported">Settings exported</string>
+    <string name="settings_export_failed">Couldn\'t export the settings</string>
+    <string name="settings_import_failed">That isn\'t an Astryxbook settings file</string>
+    <plurals name="settings_imported">
+        <item quantity="one">Imported %1$d setting</item>
+        <item quantity="other">Imported %1$d settings</item>
+    </plurals>
+    <!-- Settings sections -->
+    <string name="settings_section_feed">Feed</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_section_video">Video</string>
+    <string name="settings_section_messages_links">Messages and links</string>
+    <string name="settings_section_privacy">Privacy and security</string>
+    <string name="settings_section_backup">Backup</string>
+    <string name="reload_to_apply">Reload to apply</string>
+    <string name="hide_from_feed_title">Hide from your feed</string>
+    <string name="amoled_black_summary">Pure black backgrounds in Facebook\'s dark mode (Facebook menu › Dark mode)</string>
+    <string name="text_size_layout_note">Makes Facebook\'s pages bigger or smaller: text, pictures and buttons together, so nothing overlaps.</string>
+    <string name="app_lock_open_security_settings">Set a screen lock on this device to use app lock. Tap to open the security settings.</string>
+    <string name="open_links_hint_text">On the next screen, tap Add link and select all the Facebook links.</string>
+    <string name="open_links_hint_continue">Continue</string>
+
+    <!-- Links into other apps -->
+    <string name="external_link_text">This link opens another app on your phone (%1$s).</string>
+    <string name="no_app_for_link">No app on this phone can open this link</string>
+    <string name="messenger_link_title">Read your messages here?</string>
+    <string name="messenger_link_text">Facebook wants to open the Messenger app. With Messages in desktop mode, you can read and send messages in this app instead.</string>
+    <string name="messenger_link_use_desktop">Use desktop mode</string>
+    <string name="messenger_link_open_app">Open Messenger</string>
+
+    <!-- Sharing and downloads -->
+    <string name="share_via">Share via…</string>
+    <string name="navigate_back">Back</string>
+    <string name="ad_removed_title">Ad removed</string>
+    <string name="ad_removed_text">Sponsored content was removed</string>
+    <string name="pip_play">Play</string>
+    <string name="pip_pause">Pause</string>
+    <string name="download_open">Open</string>
+    <string name="download_already_saved">Already in Downloads</string>
+
+    <!-- Text wrap on zoom (shown under Pinch to zoom) -->
+    <string name="text_wrap_on_zoom_title">Wrap text when zoomed</string>
+    <string name="text_wrap_on_zoom_summary">Fits the text you zoom in on to the screen, so you don\'t scroll sideways</string>
+
+    <!-- Start page (Feed section) -->
+    <string name="start_on_feeds_title">Start on Feeds</string>
+    <string name="start_on_feeds_summary">Open the app on Facebook\'s Feeds, the newest posts first, instead of Home</string>
+
+    <!-- Facebook notifications (Notifications section) -->
+    <string name="settings_section_notifications">Notifications</string>
+    <string name="facebook_notifications_title">Facebook notifications</string>
+    <string name="facebook_notifications_summary">While the app is closed, checks every 15 minutes for new notifications, messages and friend requests, using your Facebook login in the app</string>
+    <string name="facebook_notifications_denied">Notifications are off for Astryxbook in Android\'s settings</string>
+    <string name="facebook_notifications_channel">Facebook notifications</string>
+    <!-- Share photos and videos into Facebook (share sheet entries and messages) -->
+    <string name="share_target_feed">Feed</string>
+    <string name="share_target_profile_picture">Set as profile picture</string>
+    <string name="share_target_group">Your groups</string>
+    <string name="share_target_reel">Reels</string>
+    <string name="share_target_story">Your story</string>
+    <string name="share_media_nothing_feed">Only photos can be posted to the feed from here. Videos can go to a story.</string>
+    <string name="share_media_nothing_story">Nothing to share: stories take photos and videos.</string>
+    <string name="share_media_nothing_photos">Only photos can be shared here. Videos can go to a story or a reel.</string>
+    <string name="share_media_nothing_reel">Nothing to share: reels take a video.</string>
+    <string name="story_panel_done">Done</string>
+    <plurals name="share_media_skipped">
+        <item quantity="one">%1$d item was left out (too big, too many or not a supported type)</item>
+        <item quantity="other">%1$d items were left out (too big, too many or not a supported type)</item>
+    </plurals>
+    <string name="share_media_no_composer">Couldn\'t open Facebook\'s composer. Are you logged in?</string>
+    <string name="share_media_failed">Facebook\'s page didn\'t take the files. Try its own Photo button.</string>
+    <string name="facebook_notification_text_title">Show what they say</string>
+    <string name="facebook_notification_text_summary">Adds the text of new Facebook notifications (not of chats). Hidden on the lock screen</string>
+    <plurals name="facebook_new_notifications">
+        <item quantity="one">%1$s new notification on Facebook</item>
+        <item quantity="other">%1$s new notifications on Facebook</item>
+    </plurals>
+    <plurals name="facebook_new_messages">
+        <item quantity="one">%1$s unread chat</item>
+        <item quantity="other">%1$s unread chats</item>
+    </plurals>
+    <plurals name="facebook_new_friend_requests">
+        <item quantity="one">%1$s new friend request</item>
+        <item quantity="other">%1$s new friend requests</item>
+    </plurals>
+    <string name="webview_update_title">Update Android System WebView</string>
+    <string name="webview_update_text">Astryxbook shows Facebook through Android System WebView, and this phone\'s (version %1$s) is too old: parts of Facebook won\'t work. Version %2$d or newer is needed.</string>
+    <string name="webview_update_open">Update</string>
+    <string name="webview_update_later">Not now</string>
+    <string name="share_media_adding_one">Adding your photo…</string>
+    <string name="share_media_adding_several">Adding %1$d photos…</string>
+    <string name="send_post_pick_chat">Open a chat to send the post: its link goes in the message box.</string>
+    <string name="send_post_cancel">Don\'t send the post</string>
+    <string name="posting_channel">Posting</string>
+    <string name="story_posting">Posting your story…</string>
+    <string name="story_posted">Your story is posted</string>
+    <string name="posting_view">View</string>
+    <string name="story_post_failed">Couldn\'t post your story. Tap to try again.</string>
+    <string name="story_post_interrupted">Your story wasn\'t posted: the app was closed while posting it.</string>
+    <string name="post_posting">Posting your post…</string>
+    <string name="post_posted">Your post is posted</string>
+    <string name="post_post_interrupted">Your post wasn\'t posted: the app was closed while posting it.</string>
+    <!-- A post's text copied by a long press on it (copy_post_text.js). -->
+    <string name="post_text_clip_label">Post text</string>
+    <string name="post_text_copied">Text copied</string>
+    <!-- Facebook can't be reached (ConnectionErrorScreen): its button, and what happens by itself. -->
+    <string name="connection_retry">Try again</string>
+    <string name="connection_auto_retry">The page loads again by itself when you\'re back online.</string>
+    <!-- A page asks for a file and the camera can give one too (AttachSourceDialog). -->
+    <string name="attach_title">Add from</string>
+    <string name="attach_files">Photos and files</string>
+    <string name="attach_take_photo">Take a photo</string>
+    <string name="attach_record_video">Record a video</string>
+    <string name="attach_camera_denied">The camera wasn\'t allowed, so nothing was taken.</string>
+    <string name="attach_no_camera">No camera app found.</string>
+    <!-- A video being saved: the app fetches it and writes it to Downloads (DownloadBridge.downloadUrl). -->
+    <string name="download_started">Saving to Downloads…</string>
+
+    <!-- The native share screen (NativeShareScreen) for a story or a feed post. -->
+    <string name="native_share_title_story">Your story</string>
+    <string name="native_share_title_feed">Create post</string>
+    <string name="native_share_close">Close</string>
+    <string name="native_share_edit_in_facebook">Edit in Facebook</string>
+    <string name="native_share_add_text">Add text</string>
+    <string name="native_share_done">Done</string>
+    <string name="native_share_text_background">Text background</string>
+    <string name="native_share_share_story">Share to story</string>
+    <string name="native_share_post">Post</string>
+    <string name="native_share_caption_hint">Say something about this…</string>
+    <string name="native_share_sharing_story">Sharing your story…</string>
+    <string name="native_share_sharing_post">Posting…</string>
+    <string name="native_share_failed">Couldn\'t share it: Facebook\'s page didn\'t respond. Finish it in Facebook\'s editor, or close.</string>
+    <string name="native_share_page">%1$d of %2$d</string>
+    <string name="native_share_render_failed">Couldn\'t prepare the photo with its text.</string>
+    <string name="native_share_alt_text">Alternative text</string>
+    <string name="native_share_alt_text_hint">Describe the photo for people who can\'t see it</string>
+    <string name="native_share_ai_label">AI label: made with AI</string>
+    <string name="settings_section_sharing">Sharing</string>
+    <string name="native_share_setting_title">Share screen</string>
+    <string name="native_share_setting_desc">Photos shared to Your story or Feed open the app\'s share screen first (text, alt text, AI label). Off: Facebook\'s own editor and composer</string>
+    <string name="native_share_music">Music</string>
+    <string name="native_share_music_preparing">Getting your story ready for music…</string>
+    <string name="native_share_music_unavailable">Facebook\'s music isn\'t available now. Edit in Facebook to add it there.</string>
+    <string name="native_share_music_search">Search music</string>
+    <string name="native_share_music_for_you">For you</string>
+    <string name="native_share_music_loading">Loading songs…</string>
+    <string name="native_share_music_none">No songs found</string>
+    <string name="native_share_music_play">Play %1$s</string>
+    <string name="native_share_music_starts">Starts at %1$s</string>
+    <string name="native_share_music_remove">Remove music</string>
+    <string name="native_share_music_pause">Pause %1$s</string>
+    <string name="native_share_music_playing">Playing %1$s</string>
+    <string name="native_share_music_paused">Paused</string>
+    <string name="native_share_music_moving">Moving the start to %1$s…</string>
+    <string name="native_share_music_clip_hint">Your story plays the highlighted %1$d seconds. Drag them, or tap the song, to choose.</string>
+    <string name="native_share_music_start_failed">Couldn\'t move the start. Try again.</string>
+    <string name="native_share_has_song">with a song</string>
+    <string name="native_share_songs_missing_title">Some photos have no song</string>
+    <string name="native_share_songs_missing_text">%1$d of %2$d photos will be shared without music. Each photo is its own story, with its own song.</string>
+    <string name="native_share_songs_same">Use “%1$s” for all</string>
+    <string name="native_share_songs_choose">Choose a song for each</string>
+    <string name="native_share_songs_as_is">Share as is</string>
+    <string name="edit_post_photos">Edit photos</string>
+</resources>

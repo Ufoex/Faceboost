@@ -70,7 +70,7 @@
     });
   }
 
-  const within = window.mbWithin; // scripts.js
+  const within = window.astryxWithin; // scripts.js
 
   function processStyles(root) {
     within(root, 'style').forEach(style => {
@@ -170,6 +170,9 @@
 
   }
 
+  // What fixThemeColor reads: the theme color and the login and cookie screens' elements.
+  const THEME_COLOR_PARTS = 'meta[name="theme-color"], [class*="wbloks"]';
+
   // The login and cookie screens' parts, which read the whole page: once per batch of changes.
   function fixThemeColor() {
     if (!isLightScreen) isLightScreen = detectLightScreen();
@@ -244,7 +247,7 @@
       const roots = [...pending]; pending.clear();
       roots.forEach(root => { if (root.isConnected) processStyles(root); });
       // only when what it reads changed: the theme color, or a login / cookie screen coming up
-      if (roots.some(root => root.isConnected && within(root, 'meta[name="theme-color"], [class*="wbloks"]').length)) fixThemeColor();
+      if (roots.some(root => root.isConnected && within(root, THEME_COLOR_PARTS).length)) fixThemeColor();
     });
   }).observe(document.documentElement, {
     childList: true,

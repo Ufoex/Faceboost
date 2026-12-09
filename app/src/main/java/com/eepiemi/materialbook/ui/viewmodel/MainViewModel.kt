@@ -1,15 +1,14 @@
 package com.eepiemi.materialbook.ui.viewmodel
 
+import com.astryx.book.utils.pageScript
 import android.content.res.Resources
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import com.eepiemi.materialbook.R
-import com.eepiemi.materialbook.utils.Script
-import com.eepiemi.materialbook.utils.bundleScripts
-import kotlinx.coroutines.launch
+import com.astryx.book.utils.Script
+import com.astryx.book.utils.bundledScripts
 
 
 class MainViewModel(
@@ -34,61 +33,57 @@ class MainViewModel(
         _themeColor.value = color
     }
 
-    // The scripts the settings turn on, and the values they read (the bundle is built from these).
-    private fun scriptList(settings: SettingsViewModel): List<Script> = listOf(
-            Script(true, R.raw.scripts, "scripts.js"), // always apply
-            Script(settings.messagesDesktop.value, R.raw.messages_tab, "messages_tab.js"),
-            Script(settings.removeAds.value, R.raw.adblock, "adblock.js"),
-            Script(settings.enableDownloadContent.value, R.raw.download_content, "download_content.js"),
-            Script(settings.enableCopyToClipboard.value, R.raw.copy_to_clipboard, "copy_to_clipboard.js"),
-            Script(true, R.raw.copy_post_text, "copy_post_text.js"),
-            Script(settings.stickyNavbar.value, R.raw.sticky_navbar, "sticky_navbar.js"),
-            Script(settings.reelControls.value, R.raw.reel_controls, "reel_controls.js"),
-            Script(settings.reelControls.value && settings.reelGestures.value, R.raw.reel_gestures, "reel_gestures.js"),
-            Script(settings.reelControls.value, R.raw.reel_transition, "reel_transition.js"),
-            Script(settings.reelBackgroundAudio.value, R.raw.reel_bg_audio, "reel_bg_audio.js"),
-            Script(settings.autoScrollReels.value, R.raw.autoscroll_reels, "autoscroll_reels.js"),
-            // Needs the bars pinned by the sticky navbar script.
-            Script(settings.stickyNavbar.value && settings.collapsingToolbar.value, R.raw.collapsing_toolbar, "collapsing_toolbar.js"),
-            Script(!settings.pinchToZoom.value, R.raw.pinch_to_zoom, "pinch_to_zoom.js"),
-            Script(settings.materialYou.value, R.raw.material_you, "material_you.js"),
-            Script(settings.amoledBlack.value, R.raw.amoled_black, "amoled_black.js"),
-            Script(settings.hideSuggested.value, R.raw.hide_suggested, "hide_suggested.js"),
-            Script(settings.hideReels.value, R.raw.hide_reels, "hide_reels.js"),
-            Script(settings.hideStories.value, R.raw.hide_stories, "hide_stories.js"),
-            Script(settings.hidePeopleYouMayKnow.value, R.raw.hide_pymk, "hide_pymk.js"),
-            Script(settings.hideGroups.value, R.raw.hide_groups, "hide_groups.js"),
-            Script(settings.hideAiPosts.value, R.raw.hide_ai_content, "hide_ai_content.js")
-            // pip_video_detector.js deliberately NOT included here - it's core
-            // PiP infrastructure, not a cosmetic feature, and needs to run as
-            // early as possible. Bundling it with the rest means it doesn't
-            // start running any sooner than the slowest script in this list,
-            // they're all evaluated together as one combined blob. Loaded separately, directly from the bundled
-            // resource, in MaterialbookWV.kt instead.
-    )
-
-    private fun scriptConfig(settings: SettingsViewModel) =
-        "window.__mbReel={rate:${settings.reelHoldRate.value},skip:${settings.reelSkipSeconds.value},fit:${settings.reelFit.value && settings.reelControls.value}};\n"
-
-    // What the page was last loaded with: Settings closed with Back (not the Apply button) reloads the page when it differs.
-    private fun signature(settings: SettingsViewModel) =
-        scriptConfig(settings) + scriptList(settings).filter { it.isEnabled }.joinToString(",") { it.scriptTitle }
-    private var applied = signature(settings)
-    fun pageSettingsChanged(settings: SettingsViewModel) = signature(settings) != applied
-
     private fun loadScripts(
         resources: Resources,
         settings: SettingsViewModel
     ) {
-        applied = signature(settings)
-        val scripts = scriptList(settings) + debugRecorder(resources)
+        val scripts = listOf(
+            Script(true, R.raw.scripts), // always apply
+            Script(true, R.raw.memory_photos),
+            Script(true, R.raw.open_new_post),
+            Script(true, R.raw.edit_post_photos),
+            Script(true, R.raw.empty_badges),
+            Script(true, R.raw.tab_bar_copy),
+            Script(true, R.raw.story_reply),
+            // Before reel_comments_audio.js, which uses it, as does the lock-screen hand-back.
+            Script(true, R.raw.video_catch_up),
+            Script(true, R.raw.reel_comments_audio),
+            // Before text_wrap.js and copy_post_text.js, which use it.
+            Script(true, R.raw.server_lines),
+            Script(true, R.raw.copy_post_text),
+            Script(settings.messagesDesktop.value, R.raw.messages_tab),
+            Script(settings.removeAds.value, R.raw.adblock),
+            // Before download_content.js and copy_to_clipboard.js, which use it.
+            Script(settings.enableDownloadContent.value || settings.enableCopyToClipboard.value, R.raw.media_viewer),
+            Script(settings.enableDownloadContent.value, R.raw.download_content),
+            Script(settings.enableCopyToClipboard.value, R.raw.copy_to_clipboard),
+            Script(settings.stickyNavbar.value, R.raw.sticky_navbar),
+            Script(settings.reelControls.value, R.raw.reel_controls),
+            Script(settings.reelControls.value && settings.reelGestures.value, R.raw.reel_gestures),
+            Script(settings.reelControls.value, R.raw.reel_transition),
+            Script(settings.reelBackgroundAudio.value, R.raw.reel_bg_audio),
+            Script(settings.autoScrollReels.value, R.raw.autoscroll_reels),
+            // Needs the bars pinned by the sticky navbar script.
+            Script(settings.stickyNavbar.value && settings.collapsingToolbar.value, R.raw.collapsing_toolbar),
+            Script(!settings.pinchToZoom.value, R.raw.pinch_to_zoom),
+            Script(settings.pinchToZoom.value && settings.textWrapOnZoom.value, R.raw.text_wrap),
+            Script(settings.materialYou.value, R.raw.material_you),
+            Script(settings.amoledBlack.value, R.raw.amoled_black),
+            Script(settings.hideSuggested.value, R.raw.hide_suggested),
+            Script(settings.hideReels.value, R.raw.hide_reels),
+            Script(settings.hideStories.value, R.raw.hide_stories),
+            Script(settings.hidePeopleYouMayKnow.value, R.raw.hide_pymk),
+            Script(settings.hideGroups.value, R.raw.hide_groups),
+            Script(settings.hideAiPosts.value, R.raw.hide_ai_content)
+            // pip_video_detector.js deliberately NOT included here - it's core
+            // PiP infrastructure, not a cosmetic feature, and needs to run as
+            // early as possible, so MaterialbookWV.kt evaluates it on its own
+            // rather than as part of this combined blob.
+        )
 
-        viewModelScope.launch {
-            val cfg = scriptConfig(settings)
-            _scripts.value = cfg +
-                bundleScripts(scripts) { resId ->
-                    resources.openRawResource(resId).bufferedReader().use { it.readText() }
-                }
+        val cfg = "window.__mbReel={rate:${settings.reelHoldRate.value},skip:${settings.reelSkipSeconds.value},fit:${settings.reelFit.value && settings.reelControls.value}};\n"
+        _scripts.value = cfg + bundledScripts(scripts + debugRecorder(resources)) { resId ->
+            resources.pageScript(resId)
         }
     }
 
@@ -108,6 +103,6 @@ class MainViewModel(
     // in release the resource does not exist, so nothing is added.
     private fun debugRecorder(resources: Resources): List<Script> {
         val id = resources.getIdentifier("debug_recorder", "raw", resources.getResourcePackageName(R.raw.scripts))
-        return if (id != 0) listOf(Script(true, id, "debug_recorder.js")) else emptyList()
+        return if (id != 0) listOf(Script(true, id)) else emptyList()
     }
 }

@@ -2,4 +2,6 @@
 <paths>
     <cache-path name="clipboard_images" path="clipboard_images/" />
     <cache-path name="updates" path="updates/" />
+    <!-- A photo or video the camera takes for a page's file request (CameraCapture.kt). -->
+    <cache-path name="captures" path="captures/" />
 </paths>

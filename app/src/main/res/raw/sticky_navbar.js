@@ -119,6 +119,11 @@
         if (parseFloat(cs.bottom) < 0 && img.clientHeight > natH * 1.05) {
             img.style.setProperty('height', 'auto', 'important');
             img.style.setProperty('bottom', 'auto', 'important');
+        } else if (parseFloat(cs.bottom) < 0 && img.clientHeight > img.parentElement.clientHeight + 1) {
+            // object-fit: contain inside a box taller than its holder (long photos): pin the box back to the holder
+            img.style.setProperty('top', '0', 'important');
+            img.style.setProperty('bottom', '0', 'important');
+            sc.scrollTop = 0;
         }
         const r = img.getBoundingClientRect();
         if (r.height <= 0) return;
@@ -177,8 +182,10 @@
             kickViewerLoop();
             return;
         }
-        const navbar = document.querySelector('div[data-tti-phase="-1"][data-mcomponent="MContainer"][data-type="container"][data-focusable="true"].m');
         const tabbar = document.querySelector('div[role="tablist"][data-tti-phase="-1"][data-type="container"][data-mcomponent="MContainer"].m');
+        // Facebook now wraps the logo row and the tab bar in one container: take the logo row, not the wrapper
+        const navbars = [...document.querySelectorAll('div[data-tti-phase="-1"][data-mcomponent="MContainer"][data-type="container"][data-focusable="true"].m')];
+        const navbar = navbars.find(e => !e.contains(tabbar)) || navbars[0];
         const scroller = document.querySelector('div[data-type="vscroller"][data-is-pull-to-refresh-allowed="true"]');
 
         const hasLogo = navbar?.querySelector('div[aria-label*="Facebook"]');
@@ -207,10 +214,12 @@
         if (scroller) {
             const offset = (hasLogo ? navbarHeight : 0) + (hasFeed ? tabbarHeight : 0);
             const scrollContent = scroller.querySelector(':scope > div:not(.pull-to-refresh-spinner-container)');
-            scrollContent ? scrollContent.style.marginTop = offset + 'px' : scroller.style.paddingTop = offset + 'px';
+            // Facebook may already pad the scroller itself (its own room for the top bar), then only the rest is added
+            const margin = scrollContent ? Math.max(0, offset - (parseFloat(getComputedStyle(scroller).paddingTop) || 0)) + 'px' : offset + 'px';
+            scrollContent ? scrollContent.style.marginTop = margin : scroller.style.paddingTop = margin;
             window._mbScrollContent = scrollContent || null;
             window._mbFeedScroller = scroller;
-            window._mbFeedOffset = offset + 'px';
+            window._mbFeedOffset = margin;
             if (window.isFeed()) scroller.style.paddingBottom = '0';
 
             const spinnerContainer = scroller.querySelector('.pull-to-refresh-spinner-container');

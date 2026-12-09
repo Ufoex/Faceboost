@@ -26,7 +26,7 @@
   // Mechanism to prevent some parts of the code infinitely triggering the MO, causing the function to loop
   const processedStyles = new WeakSet();
 
-  const within = window.mbWithin; // scripts.js
+  const within = window.astryxWithin; // scripts.js
 
   function processMaterialYouStyles(root) {
     within(root, 'style').forEach(style => {

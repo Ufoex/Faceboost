@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Materialbook</string>
-    <string name="apply_immediately">Terapkan Sekarang?</string>
     <string name="remove_ads_title">Hapus iklan</string>
     <string name="download_content_title">Unduh konten</string>
     <string name="copy_to_clipboard_title">Salin ke papan klip</string>
@@ -28,7 +27,6 @@
     <string name="people_you_may_know">Orang yang mungkin Anda kenal</string>
     <string name="groups">Grup</string>
     <string name="enable_material_you_theming_for_facebook">Hidupkan tema Material You untuk Facebook</string>
-    <string name="enable_pure_black_theme_for_amoled_displays">Hidupkan tema hitam pekat. Membutuhkan \'Mode gelap\' agar berfungsi</string>
     <string name="keep_the_navigation_bar_visible_while_scrolling">Jaga agar bilah navigasi tetap terlihat saat menggulir</string>
     <string name="hide_system_bars_for_a_fullscreen_experience">Sembunyikan bilah sistem untuk pengalaman layar penuh</string>
     <string name="force_desktop_layout_may_not_be_suitable_for_smaller_display">Paksa tata letak desktop. Tidak cocok untuk layar kecil.</string>
@@ -40,4 +38,21 @@
     <string name="materialbook_settings">Pengaturan Materialbook</string>
     <string name="support_my_work">Dukung karya saya! ☕</string>
     <string name="not_supported">Tidak didukung</string>
+    <string name="pip_title">Gambar-dalam-Gambar</string>
+    <string name="video_download_unavailable">Video ini tidak dapat diunduh</string>
+    <string name="shrink_into_a_floating_window_when_leaving_while_a_video_plays">Perkecil menjadi jendela mengambang saat meninggalkan aplikasi ketika video sedang diputar</string>
+    <string name="messages_desktop_title">Pesan dalam mode desktop</string>
+    <string name="messages_desktop_desc">Buka Pesan di dalam aplikasi menggunakan situs desktop (hanya untuk bagian itu)</string>
+    <string name="pip_ratio_title">Rasio aspek PiP (video potret)</string>
+    <string name="pip_ratio_4_7">4:7 (disarankan)</string>
+    <string name="pip_ratio_2_3">2:3</string>
+    <string name="pip_ratio_3_4">3:4</string>
+    <string name="pip_ratio_9_16">9:16 (bisa melebihi layar di beberapa perangkat)</string>
+    <string name="pip_lockscreen_audio_title">Tetap putar audio saat layar terkunci</string>
+    <string name="pip_lockscreen_audio_summary">Saat dalam gambar-dalam-gambar, audio tetap diputar setelah layar mati</string>
+    <string name="lockscreen_audio_media_title">Video Facebook</string>
+    <string name="keep_screen_on_title">Layar tetap menyala</string>
+    <string name="keep_screen_on_off">Mati</string>
+    <string name="keep_screen_on_video">Saat video diputar</string>
+    <string name="keep_screen_on_always">Selalu (saat aplikasi terbuka)</string>
 </resources>

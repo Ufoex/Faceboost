@@ -27,3 +27,5 @@ Seen in the forks after the last merge (checked 2026-10-14, not taken yet):
 - dh6k and BraveBook: nothing new.
 
 Page scripts are never downloaded: the app always runs the copies bundled in it (`bundleScripts` in `fetchScripts.kt`). Only the ad block list is still fetched from this repo's `main`, with a bundled fallback.
+
+Merged from AstryxBook on 2026-12-09 (its `main`, Astryx's version wins where both do the same): app lock on screen off, block screenshots, clear the cache on leaving, start on Feeds, page-zoom text size with text wrap, open links in the app, native share, photo editing in posts, story and reel tools in the Messages layer, developer options and a live Facebook canary test. Kept from Faceboost: Copy without mention, downloads in Movies/Faceboost, the cold-start loading screen, update checks, per-frame batching in the colour scripts. Changed: `feed_prefetch.js` asks five screens ahead (Astryx: thirty).

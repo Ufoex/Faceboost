@@ -1,5 +1,4 @@
 <resources>
-    <string name="apply_immediately">Appliquer maintenant?</string>
     <string name="remove_ads_title">Supprimer les publicités</string>
     <string name="download_content_title">Télécharger le contenu</string>
     <string name="desktop_layout_title">Disposition bureau</string>
@@ -18,7 +17,6 @@
     <string name="stories">Stories</string>
     <string name="people_you_may_know">Personnes que vous connaissez peut-être</string>
     <string name="groups">Groupes</string>
-    <string name="enable_pure_black_theme_for_amoled_displays">Activer le thème noir pur. Nécessite le mode sombre.</string>
     <string name="keep_the_navigation_bar_visible_while_scrolling">Garder la barre de navigation visible lors du défilement</string>
     <string name="hide_system_bars_for_a_fullscreen_experience">Masquer les barres système pour une expérience plein écran</string>
     <string name="force_desktop_layout_may_not_be_suitable_for_smaller_display">Forcer la disposition bureau. Peut ne pas convenir aux petits écrans.</string>
@@ -113,10 +111,6 @@
     <string name="reel_fit_desc">Affiche toute la vidéo sans recadrage, avec un bouton dans le lecteur pour la désactiver temporairement</string>
     <string name="open_links_in_tab_title">Ouvrir les liens web dans un onglet personnalisé</string>
     <string name="open_links_in_tab_desc">Les liens vers d\'autres sites s\'ouvrent dans l\'onglet de votre navigateur au-dessus de l\'app, avec sa propre session et non celle de Facebook</string>
-    <string name="keep_screen_on_title">Garder l\'écran allumé</string>
-    <string name="keep_screen_on_off">Écran allumé : désactivé (touchez pour changer)</string>
-    <string name="keep_screen_on_video">Écran allumé : pendant la lecture d\'une vidéo (touchez pour changer)</string>
-    <string name="keep_screen_on_always">Écran allumé : toujours quand l\'app est ouverte (touchez pour changer)</string>
     <string name="export_settings_title">Exporter les réglages</string>
     <string name="export_settings_desc">Enregistrer vos réglages dans un fichier</string>
     <string name="import_settings_title">Importer les réglages</string>
@@ -146,4 +140,8 @@
     <string name="app_lock_unlock">Déverrouiller</string>
     <string name="app_lock_verify">Confirmez que c\'est vous pour activer le verrouillage</string>
     <string name="messages_close">Fermer les messages</string>
+    <string name="keep_screen_on_title">Garder l\'écran allumé</string>
+    <string name="keep_screen_on_off">Désactivé</string>
+    <string name="keep_screen_on_video">Pendant la lecture d\'une vidéo</string>
+    <string name="keep_screen_on_always">Toujours (tant que l\'appli est ouverte)</string>
 </resources>

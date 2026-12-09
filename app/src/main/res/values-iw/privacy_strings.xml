@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- See values/privacy_strings.xml. -->
+<resources>
+    <string name="app_lock_off">כבויה</string>
+    <string name="app_lock_immediately">נעילה מיד ביציאה</string>
+    <string name="app_lock_after_1_min">נעילה אחרי דקה מחוץ לאפליקציה</string>
+    <string name="app_lock_after_5_min">נעילה אחרי 5 דקות מחוץ לאפליקציה</string>
+    <string name="app_lock_after_15_min">נעילה אחרי 15 דקות מחוץ לאפליקציה</string>
+    <string name="app_lock_prompt_title">ביטול הנעילה של %1$s</string>
+
+
+    <string name="app_lock_on_screen_off_title">נעילה כשהמסך נכבה</string>
+    <string name="app_lock_on_screen_off_summary">כיבוי המסך נועל את האפליקציה מיד, בלי קשר לזמן שנבחר למעלה</string>
+    <string name="block_screenshots_title">חסימת צילומי מסך</string>
+    <string name="block_screenshots_summary">צילומי מסך, הקלטת מסך, העברה למסך אחר והתצוגה המקדימה באפליקציות האחרונות מציגים את האפליקציה בשחור</string>
+    <string name="clear_cache_on_leave_title">ניקוי המטמון ביציאה</string>
+    <string name="clear_cache_on_leave_summary">מחיקת התמונות, הסרטונים והדפים שנשמרו במטמון בכל יציאה מהאפליקציה. ההתחברות נשמרת; הדפים נטענים לאט יותר וצורכים יותר נתונים</string>
+
+
+    <string name="log_out_summary">מחיקת ההתחברות לפייסבוק, קובצי ה-Cookie, המטמון ונתוני האתר מהאפליקציה</string>
+    <string name="log_out_confirm_title">להתנתק ולמחוק את הנתונים?</string>
+    <string name="log_out_confirm_text">החשבון שלך בפייסבוק יתנתק באפליקציה הזו, וקובצי ה-Cookie, המטמון ונתוני האתר שלה יימחקו. ההגדרות שלך נשמרות.</string>
+    <string name="cancel">ביטול</string>
+</resources>

@@ -2,9 +2,9 @@
 <!--
    Backup and device-transfer rules for Android 12+ (API 31+).
    Only the settings DataStore is copied. The WebView's profile (app_webview/), which holds
-   the Facebook session cookies, stays on the device, so a restore or a new phone starts
-   logged out instead of carrying the session over. With an <include>, anything not listed is
-   excluded. See backup_rules.xml for API 30 and lower.
+   the Facebook session cookies, and its caches stay on the device, so a restore or a new
+   phone starts logged out instead of carrying the session over.
+   With an <include>, anything not listed is excluded. See backup_rules.xml for API 30 and lower.
 -->
 <data-extraction-rules>
     <cloud-backup>

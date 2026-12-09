@@ -55,15 +55,29 @@
 
     //  The Ad tag and separator + special icon elements have a unique color of #8a8d91 in both theme modes (we'll see if they fix this with time)
 
-    const processedAds = new WeakSet();
+    // Tells the app an ad was hidden, on the feed ("feed") or among the reels ("reel"): its count in
+    // developer options and the log (AdsHidden) is how a phone shows the ads are still found. The
+    // feed's are found by the colour above alone, and the live checks' account is shown none.
+    function adHidden(kind) {
+        window.AstryxPage?.postMessage(JSON.stringify({ call: 'adHidden', kind }));
+    }
+
+    // The feed ads counted so far: each list's posts, by their id in it. Facebook draws an ad's
+    // post again while it sits in the feed (its rows shown again, or replaced by new ones): hidden
+    // again each time, it's still one ad. A count by hides grew by itself on a phone (2026-11-13).
+    const countedAds = new WeakMap();
+    function countOnce(rows) {
+        const list = rows[0].parentElement;
+        const id = rows[0].getAttribute('data-tracking-duration-id');
+        const ids = countedAds.get(list) || new Set();
+        countedAds.set(list, ids);
+        if (ids.has(id)) return;
+        ids.add(id);
+        adHidden('feed');
+    }
 
     function removeFeedAds() {
         const spans = document.querySelectorAll('span.f5[style*="color:#8a8d91"]:not([data-nosnippet])');
-
-        spans?.forEach(span => {
-            if (processedAds.has(span)) return;
-            processedAds.add(span);
-        })
 
         for (const span of spans) {
             const parent = span.parentElement;
@@ -72,8 +86,14 @@
                 continue;
             }
 
-            // (a label outside a feed post, a photo opened directly, has no post to hide)
+            // A label outside a feed post (a photo opened directly has some) has no post to hide.
+            const rows = window.feedPostRows(parent);
+            if (!rows.length) continue;
+            // Looked at on every change: left alone while hidden whole, hidden again when another of
+            // its rows came (they can come one by one) or Facebook drew it again.
+            if (rows.every(row => row.style.display === 'none')) continue;
             window.hideFeedPost(parent);
+            countOnce(rows);
         }
     }
 
@@ -119,12 +139,6 @@
     // so legacy sponsoredRegex alone misses it. Accept bare labels too (exact match
     // after stripping trailing delimiters), then climb to the post container.
     const sponsoredSet = new Set(sponsoredTexts.map(s => s.toLowerCase()));
-    // Whole labels only: no letter, combining mark or digit right before or after. (\b knows only
-    // ASCII letters, so labels in other scripts - במימון, Реклама, 広告 - never matched.)
-    const sponsoredWordRegexes = sponsoredTexts.map(
-        w => new RegExp(`(?:^|[^\\p{L}\\p{M}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{M}\\p{N}])`, 'iu')
-    );
-
     function isSponsoredLabel(text) {
         if (!text) return false;
         const t = text.trim();
@@ -212,10 +226,15 @@
     });
     observer.observe(document.body, { childList: true, subtree: true });
 
-    // One combined regex instead of ~70 separate tests per text.
-    const sponsoredCombined = new RegExp(sponsoredWordRegexes.map(re => `(?:${re.source})`).join('|'), 'iu');
+    // A reel's ad label is a span of its own holding just the label (see astryx): the whole text must
+    // be a label, once icon glyphs, direction marks, spaces and separators are left out.
+    const sponsoredLabels = new Set(sponsoredTexts.map(label => label.toLowerCase()));
+    const IGNORED = /[\uE000-\uF8FF\u{F0000}-\u{FFFFD}\p{Cf}]/gu;
+    const EDGES = /^[\s·•|:-]+|[\s·•|:-]+$/gu;
+
     function containsSponsoredText(text) {
-        return sponsoredCombined.test(text.toLowerCase());
+        const label = text.replace(IGNORED, '').replace(EDGES, '').replace(/\s+/g, ' ');
+        return label.length > 0 && label.length <= 60 && sponsoredLabels.has(label.toLowerCase());
     }
 
 
@@ -283,6 +302,7 @@
         const real = (e) => e && e.style.display !== 'none' && e.innerText.trim();
         const around = [container.nextElementSibling, container.previousElementSibling].find(real);
         container.style.setProperty('display', 'none', 'important');
+        adHidden('reel');
         restoreAnchor();
         // Hidden while it is the reel on screen: the list shrinks under the scroll position and it lands on
         // that empty row (black screen and spinner for good). Go to the neighbouring reel instead.

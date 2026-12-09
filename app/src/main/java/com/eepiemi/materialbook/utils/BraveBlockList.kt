@@ -20,6 +20,9 @@ import io.ktor.http.HttpStatusCode
  * CSS (`#$#`), scriptlet (`#%#`) and regex rules are skipped — none apply to
  * a Facebook-only wrapper, and skipping them keeps the parser tiny and safe.
  */
+// The remote copy of the block list.
+private const val SCRIPT_SRC = "https://raw.githubusercontent.com/Ufoex/Faceboost/refs/heads/main/app/src/main/res/raw/"
+
 object BraveBlockList {
 
     private val httpClient by lazy { HttpClient(OkHttp) }

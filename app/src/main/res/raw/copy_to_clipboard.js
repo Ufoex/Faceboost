@@ -4,86 +4,32 @@
  */
 
 (function() {
-  // Configuration
-  const CONFIG = {
-    buttonZIndex: 999999,
-    debug: false
-  };
+  // The viewers, the fallback picture, the button and the watch are shared with
+  // download_content.js (media_viewer.js, run before this).
+  const viewer = window.__astryxMediaViewer;
 
-  // Global state
-  let isProcessing = false;
   let currentContentContainer = null;
   let lastCopiedUrl = null;
   const COPY_BTN_ID = "materialbook-clipboard-copier";
 
-  // Selectors for finding media content
-  const SELECTORS = {
-    mediaElements: [
-      'div[role="dialog"] img[src*="fbcdn"]:not([width="16"]):not([hidden])',
-      'div.x1ey2m1c.x9f619.xds687c.x17qophe.x10l6tqk.x13vifvy[role="presentation"] img[src*="fbcdn"]',
-      'div[data-pagelet="Story"] img[src*="fbcdn"]',
-      'div[aria-label*="reel"] img[src*="fbcdn"]',
-      'div[data-pagelet="ProfilePhoto"] img[src*="fbcdn"]'
-    ],
-    containers: [
-      'div[role="dialog"]',
-      'div[data-pagelet="Story"]',
-      'div[aria-label*="story"]',
-      '.story-viewer',
-      '.story_viewer',
-      'div.x1ey2m1c.x9f619.xds687c.x17qophe.x10l6tqk.x13vifvy[role="presentation"]',
-      'div[data-pagelet="ProfilePhoto"]',
-      'div[aria-label*="photo"]',
-      'div[data-pagelet*="ProfileAppSection"]'
-    ],
-    contentIndicators: [
-      'div[data-sigil="story-viewer"]',
-      'div[data-sigil="story-popup-header"]',
-      'div[data-sigil="story-tray-item"]',
-      ".story_body_container",
-      ".story_viewer",
-      ".story-container",
-      'div[aria-label*="highlight"]',
-      'div[aria-label*="Highlight"]',
-      'div.x1ey2m1c.x9f619.xds687c.x17qophe.x10l6tqk.x13vifvy[role="presentation"]',
-      'div[data-pagelet="ProfilePhoto"]'
-    ]
-  };
-
-  // Utility functions
-  const debugLog = (...args) => CONFIG.debug && console.log("[ClipboardCopier]", ...args);
-
-  const isElementVisible = (element) => {
-    const rect = element.getBoundingClientRect();
-    return (
-      rect.top >= 0 &&
-      rect.left >= 0 &&
-      rect.bottom <= (window.innerHeight || document.documentElement.clientHeight)
-    );
-  };
-
-
-  // Find the appropriate container for the content
-  const findContentContainer = (element) => {
-    if (!element) return null;
-
-    for (const selector of SELECTORS.containers) {
-      const container = element.closest(selector);
-      if (container) return container;
-    }
-
-    return element.parentElement;
-  };
+  // A viewer's image, by priority.
+  const IMAGES = [
+    'div[role="dialog"] img[src*="fbcdn"]:not([width="16"]):not([hidden])',
+    viewer.HIGHLIGHT + ' img[src*="fbcdn"]',
+    'div[data-pagelet="Story"] img[src*="fbcdn"]',
+    'div[aria-label*="reel"] img[src*="fbcdn"]',
+    'div[data-pagelet="ProfilePhoto"] img[src*="fbcdn"]'
+  ];
 
   // Get the current visible image element
   const getCurrentImageElement = () => {
     // Try each selector in order of priority
-    for (const selector of SELECTORS.mediaElements) {
+    for (const selector of IMAGES) {
       const elements = document.querySelectorAll(selector);
 
       // Find the first visible element
       for (const element of elements) {
-        if (isElementVisible(element) && element.src) {
+        if (viewer.isElementVisible(element) && element.src) {
           return element;
         }
       }
@@ -94,34 +40,24 @@
       document.querySelectorAll('img[src*="fbcdn"]:not([width="16"]):not([hidden])')
     ).find(el => {
       const rect = el.getBoundingClientRect();
-      return isElementVisible(el) && rect.width > 150 && rect.height > 150 && el.src;
+      return viewer.isElementVisible(el) && rect.width > 150 && rect.height > 150 && el.src;
     });
   };
 
-  // Check if we are in a story or reel view
+  // A photo's or a story's own address, or a viewer open in the page.
   const isInContentView = () => {
-    // ponytail: same cheap-bail as download_content — plain URLs skip DOM.
-    if (!/\/stories\/|\/videos\/|\/watch\/|\/photo|\/photos\/|\/highlights\//.test(window.location.href)) return false;
-    const url = window.location.href;
+    const path = window.location.pathname;
+    // Reels and videos have nothing to copy: the only image there is the video's poster. A reel
+    // from the feed opens at /<page>/videos/<id>/, the Reels tab at /reel/<id>/. (A Like there
+    // brought the button up.)
     if (
-      url.includes("/stories/") ||
-      url.includes("/videos/") ||
-      url.includes("/watch/?") ||
-      url.includes("/photo") ||
-      url.includes("/photos/") ||
-      url.includes("/highlights/")
+      /^\/reels?(\/|$)/.test(path) ||
+      /^\/watch\/?$/.test(path) ||
+      /\/videos\/(?:[^/]+\/)?\d+/.test(path)
     ) {
-      return true;
+      return false;
     }
-
-    // Element selectors check
-    for (const selector of SELECTORS.contentIndicators) {
-      if (document.querySelector(selector)) {
-        return true;
-      }
-    }
-
-    return false;
+    return viewer.atPhotoOrStory() || viewer.viewerOpen();
   };
 
   // Copy image to clipboard
@@ -129,15 +65,18 @@
     fetch(url)
       .then(response => response.blob())
       .then(blob => {
-        if (window.FaceboostPage || (window.ClipboardBridge && window.ClipboardBridge.copyImageToClipboard)) {
+        // AstryxClipboard: the app's Facebook-only message listener;
+        // ClipboardBridge: older WebViews and older app versions.
+        if (window.AstryxClipboard || (window.ClipboardBridge && window.ClipboardBridge.copyImageToClipboard)) {
           const reader = new FileReader();
           reader.onloadend = function() {
-            if (!reader.result) return;
-            const type = blob.type || "image/jpeg";
-            if (window.FaceboostPage) {
-              window.FaceboostPage.postMessage(JSON.stringify({ call: 'copyImage', data: reader.result, mimeType: type }));
-            } else {
-              window.ClipboardBridge.copyImageToClipboard(reader.result, type);
+            if (reader.result) {
+              const type = blob.type || "image/jpeg";
+              if (window.AstryxClipboard) {
+                window.AstryxClipboard.postMessage(JSON.stringify({ data: reader.result, mimeType: type }));
+              } else {
+                window.ClipboardBridge.copyImageToClipboard(reader.result, type);
+              }
             }
           };
           reader.readAsDataURL(blob);
@@ -164,109 +103,23 @@
 
   // Extract and copy image
   const extractAndCopyImage = () => {
-    // Find current image element
+    // The image on screen, else the largest one in the viewer, then a background image.
     const imageElement = getCurrentImageElement();
-
-    if (imageElement && imageElement.src && imageElement.src !== lastCopiedUrl) {
-      copyImageToClipboard(imageElement.src);
-      lastCopiedUrl = imageElement.src;
-      return;
+    const url = imageElement && imageElement.src && imageElement.src !== lastCopiedUrl
+      ? imageElement.src
+      : viewer.fallbackImageUrl(currentContentContainer || document.body, lastCopiedUrl, true);
+    if (url) {
+      copyImageToClipboard(url);
+      lastCopiedUrl = url;
     }
-
-    // Get container to search in
-    const container = currentContentContainer || document.body;
-
-    // Try with images
-    const images = Array.from(container.querySelectorAll("img"))
-      .filter(img =>
-        img.src &&
-        !img.src.includes("data:image") &&
-        img.src !== lastCopiedUrl &&
-        img.src.includes("fbcdn")
-      )
-      .filter(img => {
-        const rect = img.getBoundingClientRect();
-        return rect.width >= 100 && rect.height >= 100 && isElementVisible(img);
-      })
-      .sort((a, b) => {
-        const areaA = a.getBoundingClientRect().width * a.getBoundingClientRect().height;
-        const areaB = b.getBoundingClientRect().width * b.getBoundingClientRect().height;
-        return areaB - areaA; // Largest first
-      });
-
-    if (images.length > 0) {
-      copyImageToClipboard(images[0].src);
-      lastCopiedUrl = images[0].src;
-      return;
-    }
-
-    // Try background images as last resort
-    const backgroundElements = Array.from(container.querySelectorAll("*"));
-
-    for (const el of backgroundElements) {
-      const style = window.getComputedStyle(el);
-      const bgImage = style.backgroundImage;
-
-      if (
-        bgImage &&
-        bgImage !== "none" &&
-        (bgImage.includes("fbcdn.net") || bgImage.includes("fbsbx.com"))
-      ) {
-        const imageUrl = bgImage.replace(/^url\(['"](.+)['"]\)$/, "$1");
-
-        if (imageUrl !== lastCopiedUrl) {
-          copyImageToClipboard(imageUrl);
-          lastCopiedUrl = imageUrl;
-          return;
-        }
-      }
-    }
-
-    // Nothing found
-    debugLog("No image content found to copy");
   };
 
-  // Create and manage copy button
-  const createCopyButton = () => {
-    // Add CSS for the button
-    const css = `
-      #${COPY_BTN_ID} {
-        position: fixed;
-        top: 70px;
-        right: 65px;
-        width: 40px;
-        height: 40px;
-        background-color: rgba(0, 0, 0, 0.7);
-        color: white;
-        border-radius: 50%;
-        z-index: ${CONFIG.buttonZIndex};
-        border: none;
-        display: none;
-        align-items: center;
-        justify-content: center;
-        font-size: 20px;
-        box-shadow: 0 2px 5px rgba(0,0,0,0.3);
-        cursor: pointer;
-        background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 960 960" fill="white"><path d="M360,720Q327,720 303.5,696.5Q280,673 280,640L280,160Q280,127 303.5,103.5Q327,80 360,80L720,80Q753,80 776.5,103.5Q800,127 800,160L800,640Q800,673 776.5,696.5Q753,720 720,720L360,720ZM360,640L720,640Q720,640 720,640Q720,640 720,640L720,160Q720,160 720,160Q720,160 720,160L360,160Q360,160 360,160Q360,160 360,160L360,640Q360,640 360,640Q360,640 360,640ZM240,840Q207,840 183.5,816.5Q160,793 160,760L160,240L240,240L240,760Q240,760 240,760Q240,760 240,760L600,760L600,840L240,840ZM360,640Q360,640 360,640Q360,640 360,640L360,160Q360,160 360,160Q360,160 360,160L360,160L360,640L360,640Q360,640 360,640Q360,640 360,640Z"/></svg>');
-        background-repeat: no-repeat;
-        background-position: center;
-        background-size: 24px;
-      }
-      #${COPY_BTN_ID}.visible {
-        display: flex !important;
-      }
-    `;
-
-    const style = document.createElement("style");
-    style.textContent = css;
-    document.head.appendChild(style);
-
-    // Create button element
-    const btn = document.createElement("button");
-    btn.id = COPY_BTN_ID;
-    btn.setAttribute("aria-label", "Copy image to clipboard");
-
-    btn.addEventListener("click", () => {
+  const BUTTON = {
+    id: COPY_BTN_ID,
+    right: 65,
+    label: "Copy image to clipboard",
+    icon: "M360,720Q327,720 303.5,696.5Q280,673 280,640L280,160Q280,127 303.5,103.5Q327,80 360,80L720,80Q753,80 776.5,103.5Q800,127 800,160L800,640Q800,673 776.5,696.5Q753,720 720,720L360,720ZM360,640L720,640Q720,640 720,640Q720,640 720,640L720,160Q720,160 720,160Q720,160 720,160L360,160Q360,160 360,160Q360,160 360,160L360,640Q360,640 360,640Q360,640 360,640ZM240,840Q207,840 183.5,816.5Q160,793 160,760L160,240L240,240L240,760Q240,760 240,760Q240,760 240,760L600,760L600,840L240,840ZM360,640Q360,640 360,640Q360,640 360,640L360,160Q360,160 360,160Q360,160 360,160L360,160L360,640L360,640Q360,640 360,640Q360,640 360,640Z",
+    onClick: () => {
       // Reset state
       currentContentContainer = null;
       lastCopiedUrl = null;
@@ -274,98 +127,28 @@
       // Find current image and container
       const imageElement = getCurrentImageElement();
       if (imageElement) {
-        currentContentContainer = findContentContainer(imageElement);
+        currentContentContainer = viewer.findContentContainer(imageElement);
       }
 
       extractAndCopyImage();
-    });
-
-    document.body.appendChild(btn);
-
-    return btn;
+    }
   };
 
-  // Show/hide copy button based on context
+  // Shows the button over a viewer with an image on screen (or a highlight's), hides it elsewhere.
   const updateButtonVisibility = () => {
-    let btn = document.getElementById(COPY_BTN_ID);
-    if (!btn) btn = createCopyButton();
+    const btn = viewer.button(BUTTON);
+    let container = null;
 
     if (isInContentView()) {
       const imageElement = getCurrentImageElement();
-
-      if (imageElement) {
-        currentContentContainer = findContentContainer(imageElement);
-        btn.classList.add("visible");
-        return;
-      }
-
-      // Special case for highlighted stories
-      const highlightedContentContainer = document.querySelector(
-        'div.x1ey2m1c.x9f619.xds687c.x17qophe.x10l6tqk.x13vifvy[role="presentation"]'
-      );
-
-      if (highlightedContentContainer) {
-        const imageInHighlight = highlightedContentContainer.querySelector(
-          'img[src*="fbcdn"]'
-        );
-
-        if (imageInHighlight && isElementVisible(imageInHighlight)) {
-          currentContentContainer = highlightedContentContainer;
-          btn.classList.add("visible");
-          return;
-        }
-      }
+      container = imageElement
+        ? viewer.findContentContainer(imageElement)
+        : viewer.highlightShowing('img[src*="fbcdn"]');
     }
 
-    // Hide button if not in relevant view
-    btn.classList.remove("visible");
-    currentContentContainer = null;
+    currentContentContainer = container;
+    btn.classList.toggle("visible", !!container);
   };
 
-  // Main processing function
-  const processPage = () => {
-    if (isProcessing) return;
-    isProcessing = true;
-
-    try {
-      updateButtonVisibility();
-    } finally {
-      isProcessing = false;
-    }
-  };
-
-  // Initialize
-  const init = () => {
-    // Reset state
-    currentContentContainer = null;
-    lastCopiedUrl = null;
-
-    // Initial check
-    processPage();
-
-    // Set up DOM observer
-    const observer = new MutationObserver(mutations => {
-      const hasRelevantChanges = mutations.some(
-        mutation =>
-          (mutation.type === "childList" && mutation.addedNodes.length > 0) ||
-          (mutation.type === "attributes" &&
-            mutation.target.tagName === "IMG")
-      );
-      if (hasRelevantChanges) processPage();
-    });
-
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ["src", "style", "class"]
-    });
-  };
-
-  // Start when document is ready
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
-  }
+  viewer.watch(updateButtonVisibility, ["IMG"]);
 })();

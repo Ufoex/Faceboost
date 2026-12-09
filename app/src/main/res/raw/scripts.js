@@ -9,20 +9,72 @@
 // Feed identifier
 (() => {
     window.isFeed = () => {
-        // ponytail: cheap string check first — the span scan below walks the
-        // whole DOM, and every guarded observer calls isFeed per batch.
         const isHomeUrl = window.location.pathname === '/' &&
             (window.location.hostname === 'm.facebook.com' || window.location.hostname === 'www.facebook.com');
-        if (!isHomeUrl) return false;
 
-        if (window.isDesktopMode()) return true;
+        if (window.isDesktopMode()) return isHomeUrl;
 
-        const hasSpecialButton = Array.from(document.querySelectorAll('[role="button"] span'))
+        return isHomeUrl && window.hasHomeTabs();
+    };
+
+    // Home's tab bar, the one sign of the mobile feed at "/": its first tab (Home) selected and
+    // drawn as an icon-font glyph, in any language (Feeds at "/" has text tabs, its first one
+    // selected too), or the Home button's icon. That icon was missing on GitHub's emulator
+    // (2026-10-30), where Back on the feed then didn't count it as the feed.
+    window.hasHomeTabs = () => {
+        const first = document.querySelector('[role="tab"]');
+        if (first && first.getAttribute('aria-selected') === 'true' &&
+                /^[\u{F0000}-\u{FFFFD}]/u.test((first.textContent || '').trim())) return true;
+        return Array.from(document.querySelectorAll('[role="button"] span'))
             .some(span => span.textContent === '󱥆');
+    };
 
-        return hasSpecialButton;
+    // The Feeds that "Start on Feeds" opened (open_feeds.js): also at "/", without the tab bar.
+    window.isStartFeeds = () => !!window.__astryxFeeds && !window.isDesktopMode() &&
+        window.location.pathname === '/' && !window.hasHomeTabs();
+})();
+
+// Feed posts (mobile site). A post is a run of rows of the feed's list (data-type="vscroller")
+// sharing a data-tracking-duration-id: one card (data-dcm-id="1") on a post opened from a link,
+// its header, text and action rows apart on Home (since 2026-10-30), each row tracked. The
+// hide_* scripts and adblock.js hide a whole post through hideFeedPost, from any element in it.
+(() => {
+    const TRACKED = '[data-tracking-duration-id]';
+
+    // The rows of the post holding el, top to bottom; none outside a feed post.
+    window.feedPostRows = el => {
+        let row = el?.closest?.(TRACKED);
+        while (row && row.parentElement?.getAttribute('data-type') !== 'vscroller') {
+            row = row.parentElement?.closest(TRACKED);
+        }
+        if (!row) return [];
+        const id = row.getAttribute('data-tracking-duration-id');
+        const same = r => r?.getAttribute('data-tracking-duration-id') === id;
+        const rows = [row];
+        for (let r = row.previousElementSibling; same(r); r = r.previousElementSibling) rows.unshift(r);
+        for (let r = row.nextElementSibling; same(r); r = r.nextElementSibling) rows.push(r);
+        return rows;
+    };
+
+    // Hides the post holding el and the thin gap row above it; false outside a feed post.
+    window.hideFeedPost = el => {
+        const rows = window.feedPostRows(el);
+        if (!rows.length) return false;
+        const gap = rows[0].previousElementSibling;
+        if (gap && !gap.matches(TRACKED) && gap.offsetHeight <= 1) gap.style.display = 'none';
+        rows.forEach(r => { r.style.display = 'none'; });
+        return true;
     };
 })();
+
+// The elements matching selector in root: the document, or an element and what's in it. For
+// MutationObservers that look again only at what changed (material_you.js, amoled_black.js), not
+// at the whole page on every change.
+window.astryxWithin = (root, selector) => {
+    const found = Array.from(root.querySelectorAll(selector));
+    if (root.matches?.(selector)) found.unshift(root);
+    return found;
+};
 
 
 
@@ -191,7 +243,7 @@
                 window.dispatchEvent(escapeEvent);
                 return "true";
             } else return "false"
-        } else if (window.isFeed() && !isMenu && !dialogs.length) {
+        } else if ((window.isFeed() || window.isStartFeeds()) && !isMenu && !dialogs.length) {
             return scrollToTop();
         } else return "false";
     }
@@ -235,9 +287,7 @@
         const overlays = document.querySelectorAll('.loading-overlay');
         overlays.forEach(overlay => {
             overlay.style.backgroundColor = 'rgba(0, 0, 0, 0.1)';
-            // Never let a stuck Facebook loading overlay swallow taps:
-            // it sometimes stays full-screen after a navigation is done
-            // (e.g. after an account switch), blocking the whole UI.
+            // Never let a stuck Facebook loading overlay swallow taps.
             overlay.style.pointerEvents = 'none';
         });
     }
@@ -334,40 +384,168 @@
     document.head.appendChild(style);
 })();
 
-// Guarded: the bundle is re-evaluated on every SPA navigation in the same
-// context, so a top-level const would throw "already declared" and abort
-// everything below it (settings button, theme notify, download hook).
+// Guarded and block-scoped: the bundle is re-evaluated on every SPA navigation in the same context, so
+// top-level consts here would throw "already declared" and abort everything below them.
 if (!window._mbBannerObserver) {
-    window._mbBannerObserver = new MutationObserver(() => {
+window._mbBannerObserver = true;
+// Hide annoying bottom banners
+// The "Open app" bar under a post's photos (opened in-page, so the URL stays "/"): a lone,
+// full-width button holding only its label, in any language. Other bars on "/" (a comment box)
+// have icons or a text field.
+const isOpenAppBar = (element) => {
+  const buttons = element.querySelectorAll('[role="button"]');
+  if (buttons.length !== 1 || element.querySelector('img, svg, input, textarea, [contenteditable]')) return false;
+  const button = buttons[0];
+  return button.getBoundingClientRect().width >= element.getBoundingClientRect().width * 0.9
+    && button.querySelectorAll('[data-mcomponent]').length === 1;
+};
 
-      // ponytail: FB's "Mở ứng dụng / Open app" smart banner lives in
-      // .bottom.fixed-container — same bucket as the height<80 banner above.
-      // Match the button text (not container text) so typing the phrase in
-      // the comment composer can't nuke it. Runs before the feed-ready
-      // early-return so the banner dies even while the feed is loading.
-      const banner = document.querySelector('.bottom.fixed-container');
-      const bannerBtn = banner?.querySelector('div[role="button"]');
-      if (bannerBtn && /Mở ứng dụng|Open (in )?app/i.test(bannerBtn.textContent || '')) {
-        banner.style.display = 'none';
-        return;
-      }
+// Facebook's "Open app" buttons (the Reels bar's blue one, a story's): found by their icon (the same
+// in every language). download_content.js hid them too, but only with Download on.
+const OPEN_APP_ICON = String.fromCodePoint(0xF196C);
+const hideOpenAppButtons = () => {
+  document.querySelectorAll('div[role="button"]').forEach(button => {
+    if (button.style.display === 'none') return;
+    const icon = button.querySelector('div.fl.ac span');
+    if (icon && icon.textContent.includes(OPEN_APP_ICON)) button.style.display = 'none';
+  });
+};
 
-      if (location.pathname === '/'
-      && document.querySelector('div[role="button"][aria-label*="Facebook"]') === null) return;
+// Facebook's mobile Story viewer and feed send story creation to its app upsell sheet. Open the
+// desktop creator in Astryxbook instead: the viewer's plus/photo glyph is shared across languages,
+// while the feed's Create story card has a nested accessible button.
+const ADD_STORY_ICON = String.fromCodePoint(0xF31CC);
+// A story card in the tray at the top of the feed: a tall, narrow button.
+const isStoryCardSized = (el) => {
+  const r = el.getBoundingClientRect();
+  return r.width >= 80 && r.width <= 160 && r.height >= 140 && r.height <= 260;
+};
+// The feed's Create story card, in any language: the first story-sized card on Home, in the
+// stories tray right under the composer (its label is only text, "Create story" translated, and
+// its "+" an image). The tray may hold no other card; Reels' cards further down never count.
+const CREATE_STORY_MAX_TOP = 450;
+const isCreateStoryCard = (card) => {
+  if (card.getBoundingClientRect().top + window.scrollY > CREATE_STORY_MAX_TOP) return false;
+  const first = Array.from(document.querySelectorAll('[role="button"], [data-action-id]')).find(isStoryCardSized);
+  return first === card;
+};
+document.addEventListener('click', event => {
+  const path = location.pathname;
+  const inStoryViewer = /^\/stories\/[^/]+(?:\/|$)/.test(path) && !/^\/stories\/create\/?$/.test(path);
+  const onFeed = path === '/' || path === '/home.php';
+  const target = event.target instanceof Element ? event.target.closest('[role="button"]') : null;
+  if (!target) return;
+  // The feed's Create story card has a nested, accessibly labelled button (no add-story glyph).
+  // Let it use the same in-app creator as Add story from a Story viewer instead of Facebook's
+  // mobile-site sheet that asks the user to open the Facebook app.
+  let card = target;
+  while (card && !isStoryCardSized(card)) {
+    card = card.parentElement ? card.parentElement.closest('[role="button"]') : null;
+  }
+  const createStoryOnFeed = onFeed && (target.getAttribute('aria-label') === 'Create story'
+    || !!target.querySelector('[role="button"][aria-label="Create story"]')
+    || (!!card && isCreateStoryCard(card)));
+  if (!createStoryOnFeed && (!inStoryViewer || !target.hasAttribute('data-action-id'))) return;
+  const hasAddStoryIcon = Array.from(target.querySelectorAll('span'))
+    .some(span => span.textContent.includes(ADD_STORY_ICON));
+  if (!createStoryOnFeed && !hasAddStoryIcon) return;
+  if (!window.AstryxPage && !window.LayerBridge) return;
 
-      const element = banner;
-      if (
-        element &&
-        !element.hasAttribute('data-shift-on-keyboard-shown')
-      ) {
-        const heightAttr = element.getAttribute('data-actual-height');
-        if (heightAttr && parseInt(heightAttr, 10) < 80) {
-          element.style.display = 'none';
-        }
-      }
-    });
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  const url = 'https://www.facebook.com/stories/create';
+  if (window.AstryxPage) {
+    window.AstryxPage.postMessage(JSON.stringify({ call: 'layerUrl', url }));
+  } else {
+    window.LayerBridge.onUrlChanged(url);
+  }
+}, true);
 
-    window._mbBannerObserver.observe(document.body, { childList: true, subtree: true });
+// Facebook's "Facebook is better on the app" sheet (Get app / Not now), put over the feed when the
+// app opens: pressed away with its dismiss button, as the user would. Its shape: a dialog screen
+// whose bottom sheet holds a picture, one title and exactly two buttons, and nothing to type in.
+// - Where its words are known, per language: that sheet for sure, even right after a tap. English
+//   was read from a real sheet (title and button). For Hebrew only the button is known: Facebook's
+//   usual Hebrew "Not now". A confirmation the user opened has no such button.
+// - In other languages, the shape alone, and only a sheet that came up by itself, not just after a
+//   tap: one the user opened (a confirmation such as "Delete post?") is left to them. Its second
+//   button is the dismiss one.
+// Add a language's exact title and dismiss label once they're read from a real sheet (a language
+// without a title is matched by its dismiss label alone).
+const APP_PROMPT_TEXTS = {
+  en: { title: 'Facebook is better on the app', dismiss: 'Not now' },
+  he: { dismiss: '\u05DC\u05D0 \u05E2\u05DB\u05E9\u05D9\u05D5' },
+};
+const APP_PROMPT_TAP_MS = 2000;
+let lastTapAt = 0;
+document.addEventListener('pointerdown', () => { lastTapAt = Date.now(); }, true);
+const seenPromptSheets = new WeakSet();
+const promptText = (element) => (element ? element.textContent : '').replace(/\s+/g, ' ').trim();
+// The dismiss button of a dialog screen's sheet (its bottom sheet, or the screen) that's the app
+// sheet by its known words: its title anywhere in it (in 2026-11 the sheet came up again, over
+// Reels, and the shape check below missed it), or for a language with no known title, its dismiss
+// label on one of exactly two buttons.
+const knownPromptDismiss = (screen, buttons) => {
+  const text = promptText(screen);
+  for (const texts of Object.values(APP_PROMPT_TEXTS)) {
+    if (texts.title ? !text.includes(texts.title) : buttons.length !== 2) continue;
+    const dismiss = Array.from(buttons).find(button =>
+      button.getAttribute('aria-label') === texts.dismiss || promptText(button) === texts.dismiss);
+    if (dismiss) return dismiss;
+  }
+  return null;
+};
+const dismissAppPrompt = () => {
+  for (const screen of document.querySelectorAll('.dialog-screen')) {
+    if (seenPromptSheets.has(screen) || screen.querySelector('input, textarea, [contenteditable]')) continue;
+    const box = screen.querySelector('.bottom.fixed-container') || screen; // its bottom sheet, if any
+    const known = knownPromptDismiss(box, box.querySelectorAll('[role="button"]'));
+    if (known) {
+      seenPromptSheets.add(screen);
+      known.click();
+      return;
+    }
+  }
+  // Other languages: the sheet's shape, and only when it came up by itself.
+  const sheet = document.querySelector('.dialog-screen .bottom.fixed-container');
+  if (!sheet || seenPromptSheets.has(sheet)) return;
+  const buttons = sheet.querySelectorAll('[role="button"]');
+  if (buttons.length !== 2 || sheet.querySelectorAll('h1').length !== 1 || !sheet.querySelector('img')
+    || sheet.querySelector('input, textarea, [contenteditable]')) return;
+  seenPromptSheets.add(sheet);
+  if (Date.now() - lastTapAt < APP_PROMPT_TAP_MS) return;
+  buttons[1].click();
+};
+
+const observer = new MutationObserver(() => {
+  // FB's "Mở ứng dụng / Open app" smart banner: match the button text (not container text) so typing
+  // the phrase in the comment composer can't nuke it.
+  const banner = document.querySelector('.bottom.fixed-container');
+  const bannerBtn = banner?.querySelector('div[role="button"]');
+  if (bannerBtn && /Mở ứng dụng|Open (in )?app/i.test(bannerBtn.textContent || '')) {
+    banner.style.display = 'none';
+    return;
+  }
+  hideOpenAppButtons();
+  dismissAppPrompt();
+
+  const element = document.querySelector('.bottom.fixed-container');
+  if (location.pathname === '/'
+  && document.querySelector('div[role="button"][aria-label*="Facebook"]') === null
+  && !(element && isOpenAppBar(element))) return;
+
+  if (
+    element &&
+    !element.hasAttribute('data-shift-on-keyboard-shown')
+  ) {
+    const heightAttr = element.getAttribute('data-actual-height');
+    if (heightAttr && parseInt(heightAttr, 10) < 80) {
+      element.style.display = 'none';
+    }
+  }
+});
+
+observer.observe(document.body, { childList: true, subtree: true });
 }
 
 
@@ -379,7 +557,7 @@ if (!window._mbBannerObserver) {
 })();
 
 
-/* The below scripts are specific to the com.eepiemi.materialbook application. */
+/* The below scripts are specific to com.eepiemi.materialbook application. */
 
 (() => {
   const onReady = (fn) => {
@@ -390,6 +568,8 @@ if (!window._mbBannerObserver) {
 
   onReady(() => {
     const BUTTON_ID = 'custom-settings-btn';
+    // The gears' label, in the app's language (pageStrings).
+    const SETTINGS_LABEL = window.__astryxStrings?.settings || 'Astryxbook settings';
     const ICON_SVG = `
         <svg width="28" height="28" viewBox="0 -960 960 960"  fill="%FILL%">
             <path d="m370-80-16-128q-13-5-24.5-12T307-235l-119 50L78-375l103-78q-1-7-1-13.5v-27q0-6.5 1-13.5L78-585l110-190 119 50q11-8 23-15t24-12l16-128h220l16 128q13 5 24.5 12t22.5 15l119-50 110 190-103 78q1 7 1 13.5v27q0 6.5-2 13.5l103 78-110 190-118-50q-11 8-23 15t-24 12L590-80H370Zm112-260q58 0 99-41t41-99q0-58-41-99t-99-41q-59 0-99.5 41T342-480q0 58 40.5 99t99.5 41Z"/>
@@ -400,10 +580,23 @@ if (!window._mbBannerObserver) {
       return color === '#ffffff' ? '#080809' : '#e4e6eb';
     };
 
+    // The round grey backdrop of Facebook's own header buttons (Search, Menu), so the gear
+    // reads as one of them.
+    const getBackdropColor = () => {
+      const color = document.querySelector('meta[name="theme-color"]')?.content?.toLowerCase();
+      return color === '#ffffff' ? '#e2e5e9' : '#3a3b3c';
+    };
+
     const updateButtonColor = () => {
       const svg = document.querySelector(`#${BUTTON_ID} svg`);
       if (svg) svg.setAttribute('fill', getFillColor());
+      const btn = document.getElementById(BUTTON_ID);
+      if (btn && btn.style.position === 'fixed') btn.style.background = getBackdropColor();
     };
+
+    // Facebook mirrors its bars in right-to-left languages (Hebrew, Arabic…) with explicit
+    // positions, not the page's dir: the side a gear goes on follows the bar's own direction.
+    const isRtl = (el) => !!el && getComputedStyle(el).direction === 'rtl';
 
     const findInsertionPoint = () => {
       const iconSpan = Array.from(document.querySelectorAll('span'))
@@ -414,17 +607,24 @@ if (!window._mbBannerObserver) {
         '.x6s0dn4.x78zum5.x1s65kcs.x1n2onr6.x1ja2u2z'
       );
 
-      return { container, desktopTarget };
+      return { container, desktopTarget, rtl: isRtl(iconSpan?.closest('div[role="button"]')) };
     };
 
     const createButton = () => {
       const btn = document.createElement('button');
       btn.id = BUTTON_ID;
+      const { desktopTarget, rtl } = findInsertionPoint();
+      const mobile = desktopTarget === null;
+      // Next to Facebook's Search and Menu buttons: on the right, or on the left when the
+      // header is mirrored (the logo is then on the right).
       btn.setAttribute('style', `
-        position: ${findInsertionPoint().desktopTarget === null ? 'fixed' : 'block'};
-        top: 8px;
-        right: 100px;
-        background: transparent;
+        position: ${mobile ? 'fixed' : 'block'};
+        top: ${mobile ? 4 : 8}px;
+        ${rtl ? 'left' : 'right'}: ${mobile ? 96 : 100}px;
+        width: ${mobile ? '36px' : 'auto'};
+        height: ${mobile ? '36px' : 'auto'};
+        padding: 0;
+        background: ${mobile ? getBackdropColor() : 'transparent'};
         border: none;
         border-radius: 50%;
         cursor: pointer;
@@ -434,15 +634,22 @@ if (!window._mbBannerObserver) {
         z-index: 9999;
         pointer-events: auto;
       `);
-      btn.innerHTML = ICON_SVG.replace('%FILL%', getFillColor());
-      btn.onclick = () => window.FaceboostPage
-        ? window.FaceboostPage.postMessage(JSON.stringify({ call: 'openSettings' }))
+      btn.setAttribute('aria-label', SETTINGS_LABEL);
+      btn.innerHTML = mobile
+        ? ICON_SVG.replace('%FILL%', getFillColor()).replace(/"28"/g, '"22"')
+        : ICON_SVG.replace('%FILL%', getFillColor());
+      btn.onclick = () => window.AstryxPage
+        ? window.AstryxPage.postMessage(JSON.stringify({ call: 'openSettings' }))
         : window.SettingsBridge?.onSettingsToggle?.();
       return btn;
     };
 
     const insertButton = () => {
-      if (document.getElementById(BUTTON_ID)) return;
+      // Feed only: the button is fixed to the top of the window, so on another page loaded
+      // directly (a notification link) it sat over the tab bar. Other pages get their own
+      // gear in their top bar (below). The desktop layout's header is on every page.
+      const onFeed = () => isFeed() || window.isDesktopMode();
+      if (document.getElementById(BUTTON_ID) || !onFeed()) return;
 
       const { container, desktopTarget } = findInsertionPoint();
       const button = createButton();
@@ -454,12 +661,195 @@ if (!window._mbBannerObserver) {
     insertButton();
 
     const observer = new MutationObserver(() => {
-      if (!document.getElementById(BUTTON_ID) && isFeed()) {
+      if (!isFeed() && !window.isDesktopMode()) {
+        document.getElementById(BUTTON_ID)?.remove();
+      } else if (!document.getElementById(BUTTON_ID)) {
         insertButton();
       }
     });
 
     observer.observe(document.body, { childList: true, subtree: true });
+
+    // The Reels viewer (m.facebook.com/reel/...) has its own top bar instead of the header
+    // the button above goes into, so there was no way to open Settings while watching
+    // reels. Show a second button at the right end of that bar while on a reel page and
+    // no other settings button is showing (the desktop header has one). Checked once a
+    // second: Facebook moves between the feed and reels in-page.
+    const REELS_BUTTON_ID = 'custom-settings-btn-reels';
+    const isReelsPage = () => /^\/reels?(\/|$)/.test(location.pathname);
+    const mainButtonShown = () => {
+      const main = document.getElementById(BUTTON_ID);
+      return !!main && main.getClientRects().length > 0;
+    };
+    // Where Facebook's tab bar (Home, Friends... Marketplace) ends when it's above the reel, as the
+    // phone's Reels tab shows it (the gear sat on its last tab, Marketplace); 0 without one.
+    const tabBarBottom = () => {
+      const tabs = document.querySelector('div[role="tablist"]');
+      const r = tabs && tabs.getBoundingClientRect();
+      return r && r.height > 0 && r.top < 60 && r.bottom > 0 ? r.bottom : 0;
+    };
+    // The right end of the bar, or the left end when it's mirrored (Back is then on the right),
+    // below Facebook's tab bar when it shows. Checked on every tick: the bar may not be there yet
+    // when the button is first added.
+    const placeReelsButton = (btn) => {
+      const bar = document.elementFromPoint(window.innerWidth / 2, 30);
+      const rtl = isRtl(bar && bar !== btn && !btn.contains(bar) ? bar : document.querySelector('.m'));
+      btn.style.left = rtl ? '12px' : '';
+      btn.style.right = rtl ? '' : '12px';
+      btn.style.top = (tabBarBottom() + 12) + 'px';
+    };
+    const updateReelsButton = () => {
+      const existing = document.getElementById(REELS_BUTTON_ID);
+      if (!isReelsPage() || mainButtonShown()) {
+        existing?.remove();
+        return;
+      }
+      if (existing) {
+        placeReelsButton(existing);
+        return;
+      }
+      const btn = document.createElement('button');
+      btn.id = REELS_BUTTON_ID;
+      btn.setAttribute('aria-label', SETTINGS_LABEL);
+      btn.setAttribute('style', `
+        position: fixed;
+        width: 40px;
+        height: 48px;
+        padding: 0;
+        background: transparent;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        pointer-events: auto;
+      `);
+      placeReelsButton(btn);
+      // The reels bar is always dark.
+      btn.innerHTML = ICON_SVG.replace('%FILL%', '#ffffff');
+      btn.onclick = () => window.AstryxPage
+        ? window.AstryxPage.postMessage(JSON.stringify({ call: 'openSettings' }))
+        : window.SettingsBridge?.onSettingsToggle?.();
+      document.body.appendChild(btn);
+    };
+    updateReelsButton();
+    setInterval(updateReelsButton, 1000);
+
+    // Other pages (a Page, a profile, Notifications…) have a top bar with Back, a title and
+    // their own buttons (Search, Mark all as read…) instead of the feed's header, so Settings
+    // could only be opened from Home. Put a gear between the title and those buttons. Found
+    // from the Back button, whose icon is the same on every page. Checked once a second, like
+    // the Reels button.
+    const PAGE_BUTTON_ID = 'custom-settings-btn-page';
+    // Back points left, or right in a mirrored bar.
+    const BACK_GLYPHS = ['\u{F30DF}', '\u{F30E1}'];
+    // The bar: the nearest ancestor of Back whose first child holds Back, then the title, then
+    // the bar's buttons, in one box (a Page, Comments) or each its own item (a group: ⋯ and
+    // Search, where the gear never showed); the gear goes just before the first button.
+    const isOrHasButton = el => el.matches('[role="button"]') || !!el.querySelector('[role="button"]');
+    const findPageBar = () => {
+      const back = Array.from(document.querySelectorAll('span'))
+        .find(s => BACK_GLYPHS.includes(s.textContent) && s.getBoundingClientRect().top < 160);
+      let branch = back?.closest('div[role="button"]');
+      for (let i = 0; branch && i < 3; i++) {
+        const bar = branch.parentNode;
+        const items = bar ? Array.from(bar.children).filter(el => el.id !== PAGE_BUTTON_ID) : [];
+        if (items.length >= 3 && items[0] === branch && items.slice(2).every(isOrHasButton)) {
+          return { title: items[1], slot: items[2] };
+        }
+        branch = bar;
+      }
+      return null;
+    };
+    // The bar's box (Back, the title, the buttons), for tab_bar_copy.js, which puts Facebook's tab
+    // bar under a group's, a profile's or a Page's.
+    window.__astryxPageTopBar = () => findPageBar()?.title.parentNode || null;
+    // The colour of the bar's own icons (white on a group's coloured bar), so the gear reads as
+    // one of them; the page's when the bar has no icon to read.
+    const pageBarFill = (slot) => {
+      const icon = Array.from(slot.querySelectorAll('span')).find(s => s.textContent.trim());
+      return icon ? getComputedStyle(icon).color : getFillColor();
+    };
+    const updatePageButton = () => {
+      const existing = document.getElementById(PAGE_BUTTON_ID);
+      if (mainButtonShown() || document.getElementById(REELS_BUTTON_ID) || isReelsPage()) {
+        existing?.remove();
+        return;
+      }
+      const pageBar = findPageBar();
+      const slot = pageBar?.slot;
+      if (!slot) {
+        existing?.remove();
+        return;
+      }
+      if (existing && existing.nextSibling === slot) {
+        existing.querySelector('svg')?.setAttribute('fill', pageBarFill(slot));
+        return;
+      }
+      existing?.remove();
+      // The bar stacks its items with negative top margins and fixed left offsets, not normal
+      // flow: give the gear the same, just before the bar's buttons (left of them, right in a mirrored
+      // bar), and narrow the title to
+      // make room.
+      // Each item is pulled up by the previous one's height: the gear's own pull-up cancels the
+      // title's, and its height is what the buttons' box then pulls back up.
+      const size = 44;
+      const height = -parseFloat(slot.style.marginTop) || slot.offsetHeight || 45;
+      const pullUp = pageBar.title.offsetHeight || height;
+      // A mirrored bar places its items from the right (margin-right) instead of the left.
+      const side = slot.style.marginRight && !slot.style.marginLeft ? 'right' : 'left';
+      const slotOffset = side === 'right'
+        ? parseFloat(slot.style.marginRight)
+        : parseFloat(slot.style.marginLeft) || slot.offsetLeft;
+      const title = pageBar.title;
+      if (!title.dataset.astryxWidth) {
+        title.dataset.astryxWidth = title.style.width;
+        const width = Math.max(0, title.offsetWidth - size);
+        title.style.width = width + 'px';
+        title.style.overflow = 'hidden';
+        // Its text box has its own fixed width; shrink it too so the ellipsis stays visible.
+        title.querySelectorAll('[style*="width"]').forEach(el => {
+          const w = parseFloat(el.style.width);
+          if (w > width) el.style.width = Math.max(0, w - size) + 'px';
+        });
+        // The server cut the title to fit the full width and added its own "...", which the
+        // narrower box then cut off mid-word ("Comments" became "Comr"). The line ends with
+        // an ellipsis of its own now, in the title's font.
+        title.querySelectorAll('div').forEach(el => {
+          const text = el.querySelector(':scope > span');
+          if (!text || !getComputedStyle(el).whiteSpace.startsWith('pre')) return;
+          const font = getComputedStyle(text);
+          Object.assign(el.style, {
+            overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'pre',
+            font: font.font, lineHeight: font.lineHeight,
+          });
+        });
+      }
+      const btn = document.createElement('button');
+      btn.id = PAGE_BUTTON_ID;
+      btn.setAttribute('aria-label', SETTINGS_LABEL);
+      btn.setAttribute('style', `
+        margin-top: -${pullUp}px;
+        margin-${side}: ${Math.max(0, slotOffset - size)}px;
+        width: ${size}px;
+        height: ${height}px;
+        padding: 0;
+        flex: none;
+        background: transparent;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: auto;
+      `);
+      btn.innerHTML = ICON_SVG.replace('%FILL%', pageBarFill(slot)).replace(/"28"/g, '"24"');
+      btn.onclick = () => window.AstryxPage
+        ? window.AstryxPage.postMessage(JSON.stringify({ call: 'openSettings' }))
+        : window.SettingsBridge?.onSettingsToggle?.();
+      slot.parentNode.insertBefore(btn, slot);
+    };
+    updatePageButton();
+    setInterval(updatePageButton, 1000);
 
     // observer for theme-color changes
     const themeMeta = document.querySelector('meta[name="theme-color"]');
@@ -474,17 +864,55 @@ if (!window._mbBannerObserver) {
 
 
 // Color Extraction Script
+// Tells the app the colour behind the status bar: black on a media viewer, else the first
+// opaque background at the top edge of the page, or the theme-color meta when there's none.
+// Facebook keeps theme-color white on its black full-screen viewers (Reels, photos) and
+// navigates in-page, so the meta alone left a white bar over them. Checked on meta changes and once a second; only
+// changes are sent.
 (function() {
+    const toHex = (c) => {
+        const m = c && c.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+        if (!m || (m[4] !== undefined && parseFloat(m[4]) < 1)) return null;
+        return '#' + [m[1], m[2], m[3]].map(n => (+n).toString(16).padStart(2, '0')).join('');
+    };
+    const topColor = () => {
+        let el = document.elementFromPoint(window.innerWidth / 2, 1);
+        for (; el && el !== document.documentElement; el = el.parentElement) {
+            const hex = toHex(getComputedStyle(el).backgroundColor);
+            if (hex) return hex;
+        }
+        return null;
+    };
+    // Facebook's photo, video, reel and story viewers are always black, but paint it without
+    // a background the page can read, so they're recognised by URL.
+    const isMediaViewer = () => {
+        const path = window.location.pathname;
+        return /\/(stories|reel|highlights)\//.test(path) ||
+            /^\/photo(\.php)?\/?$/.test(path) ||
+            /\/photos\/(?:[^/]+\/)?\d+/.test(path) ||
+            /\/videos\/(?:[^/]+\/)?\d+/.test(path);
+    };
+    let last = null;
+    const notify = () => {
+        const meta = document.querySelector('meta[name="theme-color"]');
+        const color = (isMediaViewer() ? '#000000' : topColor()) || meta?.content || '';
+        if (!color || color === last) return;
+        last = color;
+        // AstryxPage: the app's Facebook-only message listener; ThemeBridge: older WebViews.
+        if (window.AstryxPage)
+            window.AstryxPage.postMessage(JSON.stringify({ call: 'themeColor', color: color }));
+        else
+            window.ThemeBridge?.onThemeColorChanged?.(color);
+    };
+    // The app asks again after a system light/dark switch.
+    window.__astryxThemeRefresh = () => { last = null; notify(); };
+    notify();
     const meta = document.querySelector('meta[name="theme-color"]');
-    // FaceboostPage: the app's Facebook-only message listener; ThemeBridge: older WebViews.
-    const notify = () => window.FaceboostPage
-        ? window.FaceboostPage.postMessage(JSON.stringify({ call: 'themeColor', color: meta?.content ?? '' }))
-        : window.ThemeBridge?.onThemeColorChanged?.(meta?.content ?? "null");
     if (meta) {
-        notify();
-        new MutationObserver(() => notify())
+        new MutationObserver(notify)
             .observe(meta, { attributes: true, attributeFilter: ['content'] });
     }
+    setInterval(notify, 1000);
 })();
 
 // File Download Script
@@ -517,10 +945,10 @@ if (!window._mbBannerObserver) {
         const reader = new FileReader();
         reader.onloadend = function() {
             if (!reader.result) return;
-            // FaceboostDownloads: the app's Facebook-only message listener;
+            // AstryxDownloads: the app's Facebook-only message listener;
             // DownloadBridge: older WebViews and older app versions.
-            if (window.FaceboostDownloads)
-                FaceboostDownloads.postMessage(JSON.stringify({ call: 'downloadBase64File', a: reader.result, b: blob.type }));
+            if (window.AstryxDownloads)
+                AstryxDownloads.postMessage(JSON.stringify({ data: reader.result, mimeType: blob.type }));
             else if (window.DownloadBridge)
                 DownloadBridge.downloadBase64File(reader.result, blob.type);
         };
@@ -538,7 +966,6 @@ if (!window._mbBannerObserver) {
         return originalClick.call(this);
     };
 })();
-
 // Image load fix for media viewer
 (function() {
   // When an image is promoted to its own composited layer (will-change,
@@ -762,7 +1189,7 @@ if (!window._mbBannerObserver) {
 
 // "Share via..." in Facebook's share sheet: adds a row under Copy link that runs Copy link,
 // catches the link Facebook copies, and hands it to Android's share sheet. Only with the app's
-// message listener (FaceboostPage). The Copy link row is found by its icon glyph, so it works in
+// message listener (AstryxPage). The Copy link row is found by its icon glyph, so it works in
 // every language.
 (function() {
     if (window.__mbShareVia) return;
@@ -840,7 +1267,7 @@ if (!window._mbBannerObserver) {
             const link = lastCopied && lastCopied.trim();
             if (link && /^https:\/\//.test(link)) {
                 clearInterval(poll);
-                window.FaceboostPage.postMessage(JSON.stringify({ call: 'shareLink', url: link }));
+                window.AstryxPage.postMessage(JSON.stringify({ call: 'shareLink', url: link }));
             } else if (Date.now() - started > 3000) {
                 clearInterval(poll);
             }
@@ -893,7 +1320,7 @@ if (!window._mbBannerObserver) {
 
     const addRow = () => {
         // Checked here, not at load: the listener object can show up after this script runs.
-        if (!window.FaceboostPage || document.getElementById(ROW_ID)) return;
+        if (!window.AstryxPage || document.getElementById(ROW_ID)) return;
         const copy = findCopyRow();
         if (copy) addRowAfterCopy(copy, ROW_ID, pick(LABELS, 'Share via\u2026'), SHARE_ICON, () => shareCopiedLink(copy.copyButton));
     };
@@ -937,7 +1364,7 @@ if (!window._mbBannerObserver) {
                 if (!text.startsWith(name)) break;
                 text = text.slice(name.length).replace(/^[\s,:;]+/, '');
             }
-            if (window.FaceboostPage) window.FaceboostPage.postMessage(JSON.stringify({ call: 'copyText', text }));
+            if (window.AstryxPage) window.AstryxPage.postMessage(JSON.stringify({ call: 'copyText', text }));
             else navigator.clipboard.writeText(text);
         }, 100);
     };
@@ -959,77 +1386,6 @@ if (!window._mbBannerObserver) {
     }).observe(document.documentElement, { childList: true, subtree: true });
 })();
 
-// Facebook's "Facebook is better on the app" sheet (Get app / Not now), put over the feed when the
-// app opens: pressed away with its second button, as the user would. Recognized by its shape, in
-// any language: a dialog screen whose bottom sheet holds a picture, one title and exactly two
-// buttons, and nothing to type in. Only a sheet that came up by itself, not just after a tap: one
-// the user opened (a confirmation) is left to them.
-// Guarded: the bundle is re-evaluated on every SPA navigation in the same context.
-if (!window._mbAppPromptObserver) {
-    const APP_PROMPT_TAP_MS = 2000;
-    let lastTapAt = 0;
-    document.addEventListener('pointerdown', () => { lastTapAt = Date.now(); }, true);
-    const seenSheets = new WeakSet();
-    const dismissAppPrompt = () => {
-        const sheet = document.querySelector('.dialog-screen .bottom.fixed-container');
-        if (!sheet || seenSheets.has(sheet)) return;
-        const buttons = sheet.querySelectorAll('[role="button"]');
-        if (buttons.length !== 2 || sheet.querySelectorAll('h1').length !== 1 || !sheet.querySelector('img')
-            || sheet.querySelector('input, textarea, [contenteditable]')) return;
-        seenSheets.add(sheet);
-        if (Date.now() - lastTapAt < APP_PROMPT_TAP_MS) return;
-        buttons[1].click();
-    };
-    let promptScheduled = false;
-    window._mbAppPromptObserver = new MutationObserver(() => {
-        if (promptScheduled) return;
-        promptScheduled = true;
-        requestAnimationFrame(() => { promptScheduled = false; dismissAppPrompt(); });
-    });
-    window._mbAppPromptObserver.observe(document.documentElement, { childList: true, subtree: true });
-}
-
-// Feed posts (mobile site). A post is a run of rows of the feed's list (data-type="vscroller")
-// sharing a data-tracking-duration-id: one card (data-dcm-id="1") on a post opened from a link,
-// its header, text and action rows apart on Home (since 2026-10-30), each row tracked. The
-// hide_* scripts and adblock.js hide a whole post through hideFeedPost, from any element in it.
-(() => {
-    const TRACKED = '[data-tracking-duration-id]';
-
-    // The rows of the post holding el, top to bottom; none outside a feed post.
-    window.feedPostRows = el => {
-        let row = el?.closest?.(TRACKED);
-        while (row && row.parentElement?.getAttribute('data-type') !== 'vscroller') {
-            row = row.parentElement?.closest(TRACKED);
-        }
-        if (!row) return [];
-        const id = row.getAttribute('data-tracking-duration-id');
-        const same = r => r?.getAttribute('data-tracking-duration-id') === id;
-        const rows = [row];
-        for (let r = row.previousElementSibling; same(r); r = r.previousElementSibling) rows.unshift(r);
-        for (let r = row.nextElementSibling; same(r); r = r.nextElementSibling) rows.push(r);
-        return rows;
-    };
-
-    // Hides the post holding el and the thin gap row above it; false outside a feed post.
-    window.hideFeedPost = el => {
-        const rows = window.feedPostRows(el);
-        if (!rows.length) return false;
-        const gap = rows[0].previousElementSibling;
-        if (gap && !gap.matches(TRACKED) && gap.offsetHeight <= 1) gap.style.display = 'none';
-        rows.forEach(r => { r.style.display = 'none'; });
-        return true;
-    };
-})();
-
-// The elements matching selector in root: the document, or an element and what's in it. For MutationObservers that
-// look again only at what changed (material_you.js, amoled_black.js), not at the whole page on every change.
-window.mbWithin = (root, selector) => {
-    const found = Array.from(root.querySelectorAll(selector));
-    if (root.matches && root.matches(selector)) found.unshift(root);
-    return found;
-};
-
 // Finger state shared by the reel scripts: window.__mbTouch = { down, endAt }.
 (() => {
     if (window.__mbTouch) return;
@@ -1039,4 +1395,20 @@ window.mbWithin = (root, selector) => {
     const up = (e) => { T.down = e.touches.length > 0; T.endAt = Date.now(); };
     document.addEventListener('touchend', up, opts);
     document.addEventListener('touchcancel', up, opts);
+})();
+
+// Chromium sometimes keeps a Facebook image at the size of its row instead of its box (the profile picture beside "What's
+// on your mind" stretched across the row; seen on the first start after an install or a cleared cache) and never lays it
+// out again. An image larger than the box it is placed in is laid out again by hiding and showing it.
+(() => {
+    const heal = () => document.querySelectorAll('img.img').forEach(img => {
+        const p = img.offsetParent;
+        if (!p || (img.offsetWidth <= p.clientWidth + 2 && img.offsetHeight <= p.clientHeight + 2)) return;
+        if (getComputedStyle(img).position !== 'absolute') return;
+        const d = img.style.display;
+        img.style.display = 'none';
+        void img.offsetWidth;
+        img.style.display = d;
+    });
+    [1500, 3000, 6000, 10000].forEach(t => setTimeout(heal, t));
 })();

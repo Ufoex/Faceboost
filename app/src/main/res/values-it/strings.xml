@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="apply_immediately">Applica immediatamente?</string>
     <string name="remove_ads_title">Rimuovi pubblicità</string>
     <string name="download_content_title">Scarica contenuti</string>
     <string name="copy_to_clipboard_title">Copia negli appunti</string>
@@ -27,7 +26,6 @@
     <string name="people_you_may_know">Persone che potresti conoscere</string>
     <string name="groups">Gruppi</string>
     <string name="enable_material_you_theming_for_facebook">Abilita il tema Material You per Facebook</string>
-    <string name="enable_pure_black_theme_for_amoled_displays">Abilita il tema nero puro. Richiede la \'Modalità scura\' per funzionare</string>
     <string name="keep_the_navigation_bar_visible_while_scrolling">Mantieni visibile la barra di navigazione durante lo scorrimento</string>
     <string name="hide_system_bars_for_a_fullscreen_experience">Nascondi le barre di sistema per un\'esperienza a schermo intero</string>
     <string name="force_desktop_layout_may_not_be_suitable_for_smaller_display">Forza il layout desktop. Non adatto a schermi piccoli.</string>
@@ -114,10 +112,6 @@
     <string name="reel_fit_desc">Adatta l\'intero video allo schermo senza ritagliare, con un pulsante nel visualizzatore per disattivarlo temporaneamente</string>
     <string name="open_links_in_tab_title">Apri i link web in una scheda personalizzata</string>
     <string name="open_links_in_tab_desc">I link ad altri siti si aprono nella scheda del tuo browser sopra l\'app, con il suo accesso e non quello di Facebook</string>
-    <string name="keep_screen_on_title">Tieni lo schermo acceso</string>
-    <string name="keep_screen_on_off">Schermo acceso: disattivato (tocca per cambiare)</string>
-    <string name="keep_screen_on_video">Schermo acceso: mentre un video è in riproduzione (tocca per cambiare)</string>
-    <string name="keep_screen_on_always">Schermo acceso: sempre con l\'app aperta (tocca per cambiare)</string>
     <string name="export_settings_title">Esporta le impostazioni</string>
     <string name="export_settings_desc">Salva le impostazioni in un file</string>
     <string name="import_settings_title">Importa le impostazioni</string>
@@ -147,4 +141,8 @@
     <string name="app_lock_unlock">Sblocca</string>
     <string name="app_lock_verify">Conferma che sei tu per attivare il blocco dell\'app</string>
     <string name="messages_close">Chiudi i messaggi</string>
+    <string name="keep_screen_on_title">Mantieni lo schermo acceso</string>
+    <string name="keep_screen_on_off">Disattivato</string>
+    <string name="keep_screen_on_video">Durante la riproduzione di un video</string>
+    <string name="keep_screen_on_always">Sempre (mentre l\'app è aperta)</string>
 </resources>

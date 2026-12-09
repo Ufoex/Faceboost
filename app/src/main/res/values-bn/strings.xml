@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="apply_immediately">এখনই প্রয়োগ করুন?</string>
     <string name="remove_ads_title">বিজ্ঞাপন বন্ধ করুন</string>
     <string name="download_content_title">কনটেন্ট ডাউনলোড করুন</string>
     <string name="desktop_layout_title">ডেস্কটপ লেআউট</string>
@@ -19,7 +18,6 @@
     <string name="stories">স্টোরিজ</string>
     <string name="people_you_may_know">যাদের আপনি চিনতে পারেন</string>
     <string name="groups">গ্রুপসমূহ</string>
-    <string name="enable_pure_black_theme_for_amoled_displays">সম্পূর্ণ কালো থিম চালু করুন। \'ডার্ক মোড\' প্রয়োজন</string>
     <string name="keep_the_navigation_bar_visible_while_scrolling">স্ক্রল করার সময় নেভিগেশন বার দৃশ্যমান রাখুন</string>
     <string name="hide_system_bars_for_a_fullscreen_experience">পূর্ণস্ক্রিন অভিজ্ঞতার জন্য সিস্টেম বার হাইড করুন</string>
     <string name="force_desktop_layout_may_not_be_suitable_for_smaller_display">ডেস্কটপ লেআউট বাধ্যতামূলক করুন। ছোট ডিসপ্লের জন্য উপযুক্ত নাও হতে পারে।</string>
@@ -114,10 +112,6 @@
     <string name="reel_fit_desc">পুরো ভিডিও না কেটে স্ক্রিনে দেখায়, ভিউয়ারের বোতাম দিয়ে সাময়িকভাবে বন্ধ করা যায়</string>
     <string name="open_links_in_tab_title">ওয়েব লিংক কাস্টম ট্যাবে খুলুন</string>
     <string name="open_links_in_tab_desc">অন্য সাইটের লিংক অ্যাপের ওপরে আপনার ব্রাউজারের ট্যাবে খোলে, ফেসবুকের নয়, ব্রাউজারের নিজস্ব লগইনসহ</string>
-    <string name="keep_screen_on_title">স্ক্রিন চালু রাখুন</string>
-    <string name="keep_screen_on_off">স্ক্রিন চালু: বন্ধ (বদলাতে ট্যাপ করুন)</string>
-    <string name="keep_screen_on_video">স্ক্রিন চালু: ভিডিও চলার সময় (বদলাতে ট্যাপ করুন)</string>
-    <string name="keep_screen_on_always">স্ক্রিন চালু: অ্যাপ খোলা থাকলে সবসময় (বদলাতে ট্যাপ করুন)</string>
     <string name="export_settings_title">সেটিংস এক্সপোর্ট</string>
     <string name="export_settings_desc">সেটিংস একটি ফাইলে সংরক্ষণ করুন</string>
     <string name="import_settings_title">সেটিংস ইমপোর্ট</string>
@@ -147,4 +141,8 @@
     <string name="app_lock_unlock">আনলক</string>
     <string name="app_lock_verify">অ্যাপ লক চালু করতে নিশ্চিত করুন যে এটি আপনি</string>
     <string name="messages_close">মেসেজ বন্ধ করুন</string>
+    <string name="keep_screen_on_title">স্ক্রিন চালু রাখুন</string>
+    <string name="keep_screen_on_off">বন্ধ</string>
+    <string name="keep_screen_on_video">ভিডিও চলার সময়</string>
+    <string name="keep_screen_on_always">সবসময় (অ্যাপ খোলা থাকাকালীন)</string>
 </resources>

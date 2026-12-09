@@ -12,7 +12,7 @@
         if (want === state.sent) return;
         state.sent = want;
         try {
-          if (window.FaceboostPage) window.FaceboostPage.postMessage(JSON.stringify({ call: 'bgAudio', on: want }));
+          if (window.AstryxPage) window.AstryxPage.postMessage(JSON.stringify({ call: 'bgAudio', on: want }));
           else BgAudioBridge.set(want);
         } catch (e) {}
     }, 250);

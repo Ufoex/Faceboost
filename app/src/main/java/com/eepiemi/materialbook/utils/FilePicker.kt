@@ -1,82 +1,87 @@
 package com.eepiemi.materialbook.utils
 
-import android.app.Activity
-import android.content.ActivityNotFoundException
 import android.content.Context
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.util.Log
 import android.view.View
-import com.eepiemi.materialbook.R
-import androidx.core.net.toUri
-import androidx.compose.ui.res.stringResource
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.Text
-import androidx.compose.material3.AlertDialog
-import android.provider.Settings
 import android.webkit.PermissionRequest
 import android.webkit.ValueCallback
 import android.webkit.WebView
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.ActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
+import com.astryx.book.ui.screens.FileRequest
+import com.astryx.book.ui.screens.FileRequestEffects
+import com.astryx.book.utils.FullscreenController
+import com.astryx.book.utils.RendererGoneClient
+import com.astryx.book.utils.androidPermissionFor
+import com.astryx.book.utils.captureKinds
+import com.astryx.book.utils.webMediaGrant
 import com.multiplatform.webview.web.AccompanistWebChromeClient
 import com.multiplatform.webview.web.PlatformWebViewParams
 
 // src: https://github.com/KevinnZou/compose-webview-multiplatform
 
+/**
+ * How many pages a WebView has started loading (new pages only: Facebook's in-page navigation
+ * starts none). Effects that act on each page once it has loaded key on it next to the loading
+ * state: a page that starts and finishes loading within one frame (a test page, a page from the
+ * cache) leaves the loading state at Finished, so without it they never ran on that page (the
+ * app's scripts, PiP, sharing).
+ */
+@Stable
+class PageStarts {
+    var count by mutableIntStateOf(0)
+        internal set
+}
+
+/**
+ * The WebView clients every WebView in the app gets: file picker, fullscreen video and camera/
+ * microphone requests (chrome client), and [onRendererGone] when the page's renderer process is
+ * lost (see RendererGoneClient), after leaving fullscreen: its video view is gone with it.
+ */
 @Composable
-fun appWebViewParams(fullscreen: FullscreenController): PlatformWebViewParams {
-    var fileChooserIntent by remember { mutableStateOf<Intent?>(null) }
+fun appWebViewParams(
+    fullscreen: FullscreenController,
+    pageStarts: PageStarts,
+    onRendererGone: (WebView) -> Unit,
+): PlatformWebViewParams {
+    val currentOnRendererGone by rememberUpdatedState(onRendererGone)
+    val webViewClient = remember(fullscreen, pageStarts) {
+        RendererGoneClient(onPageStarted = { pageStarts.count++ }) { view ->
+            fullscreen.hide()
+            currentOnRendererGone(view)
+        }
+    }
+
+    // A page's request for a file, until FileRequestEffects has it in hand.
+    var fileRequest by remember { mutableStateOf<FileRequest?>(null) }
 
     // Messenger calls: the camera/microphone request waiting for Android's permission prompt.
     val context = LocalContext.current
     var pendingMediaRequest by remember { mutableStateOf<PendingMediaRequest?>(null) }
-    // Set when the user said no to the camera or microphone: a window sends them to the app's
-    // settings to turn it on (Android stops asking after a refusal).
-    var showMediaSettingsDialog by remember { mutableStateOf(false) }
     val mediaPermissionLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
             val pending = pendingMediaRequest ?: return@rememberLauncherForActivityResult
             pendingMediaRequest = null
             pending.grantWhatAndroidAllows(context)
-            if (pending.missingPermissions(context).isNotEmpty()) showMediaSettingsDialog = true
         }
-    if (showMediaSettingsDialog) {
-        AlertDialog(
-            onDismissRequest = { showMediaSettingsDialog = false },
-            title = { Text(stringResource(R.string.media_permission_title)) },
-            text = { Text(stringResource(R.string.media_permission_text)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    showMediaSettingsDialog = false
-                    runCatching {
-                        context.startActivity(
-                            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}".toUri())
-                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        )
-                    }
-                }) { Text(stringResource(R.string.media_permission_open_settings)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showMediaSettingsDialog = false }) { Text(stringResource(android.R.string.cancel)) }
-            }
-        )
-    }
 
     val webViewChromeClient =
         remember(fullscreen) {
             AppWebChromeClient(
                 fullscreen,
-                onShowFilePicker = { fileChooserIntent = it },
+                onFileRequest = { fileRequest = it },
                 onMediaRequest = { request, resources ->
                     val pending = PendingMediaRequest(request, resources)
                     val missing = pending.missingPermissions(context)
@@ -96,51 +101,15 @@ fun appWebViewParams(fullscreen: FullscreenController): PlatformWebViewParams {
             )
         }
 
-    val webViewClient = remember { BlockingWebViewClient() }
-
-    val launcher =
-        rememberLauncherForActivityResult(
-            contract = ActivityResultContracts.StartActivityForResult(),
-        ) { result: ActivityResult ->
-            if (result.resultCode != Activity.RESULT_OK) {
-                webViewChromeClient.cancelFileChooser()
-                return@rememberLauncherForActivityResult
-            }
-
-            val intent = result.data
-            if (intent == null) {
-                webViewChromeClient.cancelFileChooser()
-                return@rememberLauncherForActivityResult
-            }
-
-            val singleFile: Uri? = intent.data
-            val multiFiles: List<Uri>? = intent.getUris()
-
-            when {
-                singleFile != null -> webViewChromeClient.onReceiveFiles(arrayOf(singleFile))
-                multiFiles != null -> webViewChromeClient.onReceiveFiles(multiFiles.toTypedArray())
-                else -> {
-                    webViewChromeClient.cancelFileChooser()
-                }
-            }
-        }
-
-    LaunchedEffect(key1 = fileChooserIntent) {
-        fileChooserIntent?.let {
-            try {
-                launcher.launch(fileChooserIntent!!)
-            } catch (_: ActivityNotFoundException) {
-                webViewChromeClient.cancelFileChooser()
-            }
-        }
-    }
+    // Android's picker, or the camera where it fits the request (FileRequestEffects).
+    FileRequestEffects(
+        request = fileRequest,
+        onTaken = { fileRequest = null },
+        onFiles = webViewChromeClient::onReceiveFiles,
+        onCancel = webViewChromeClient::cancelFileChooser,
+    )
 
     return PlatformWebViewParams(client = webViewClient, chromeClient = webViewChromeClient)
-}
-
-private fun Intent.getUris(): List<Uri>? {
-    val clipData = clipData ?: return null
-    return (0 until clipData.itemCount).map { clipData.getItemAt(it).uri }
 }
 
 /** A page's camera/microphone request and the web resources it may get (see webMediaGrant). */
@@ -163,7 +132,7 @@ private class PendingMediaRequest(val request: PermissionRequest, val resources:
 
 private class AppWebChromeClient(
     private val fullscreen: FullscreenController,
-    private val onShowFilePicker: (Intent) -> Unit,
+    private val onFileRequest: (FileRequest) -> Unit,
     private val onMediaRequest: (PermissionRequest, List<String>) -> Unit,
     private val onMediaRequestCanceled: (PermissionRequest) -> Unit,
 ) : AccompanistWebChromeClient() {
@@ -176,8 +145,13 @@ private class AppWebChromeClient(
         fullscreen.show(view, callback)
     }
 
-    // Camera and microphone for Messenger calls: Facebook's own pages only (webMediaGrant), and
-    // only once Android has given the app the matching permission. Everything else is denied.
+    override fun onHideCustomView() {
+        fullscreen.hide()
+    }
+
+    // Camera and microphone for Messenger calls: Facebook's own pages only (webMediaGrant),
+    // and only once Android has given the app the matching permission. Everything else is
+    // denied, as before (WebChromeClient's default).
     override fun onPermissionRequest(request: PermissionRequest) {
         val resources = webMediaGrant(request.origin.toString(), request.resources)
         if (resources == null) request.deny() else onMediaRequest(request, resources)
@@ -185,10 +159,6 @@ private class AppWebChromeClient(
 
     override fun onPermissionRequestCanceled(request: PermissionRequest) {
         onMediaRequestCanceled(request)
-    }
-
-    override fun onHideCustomView() {
-        fullscreen.hide()
     }
 
     override fun onShowFileChooser(
@@ -199,8 +169,11 @@ private class AppWebChromeClient(
         this.filePathCallback = filePathCallback
         val filePickerIntent = fileChooserParams?.createIntent()
 
+        Log.d("Astryxbook", "File request from the page (accepts ${fileChooserParams?.acceptTypes?.joinToString()})")
         if (filePickerIntent == null) cancelFileChooser()
-        else onShowFilePicker(filePickerIntent)
+        else onFileRequest(
+            FileRequest(filePickerIntent, captureKinds(fileChooserParams.acceptTypes), fileChooserParams.isCaptureEnabled)
+        )
 
         return true
     }

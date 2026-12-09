@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- See values/extra_strings.xml. -->
+<resources>
+    <string name="text_size_percent">%1$d%%</string>
+    <string name="text_size_default">%1$d%% (ברירת מחדל)</string>
+
+    <string name="share_page">שיתוף הדף</string>
+    <string name="share_only_links">אפשר לשתף לפייסבוק רק קישורים</string>
+
+
+    <string name="app_version">%1$s %2$s</string>
+    <string name="developer_options_enabled">אפשרויות המפתחים מופעלות</string>
+    <string name="webview_debugging_title">ניפוי באגים ב-WebView</string>
+    <string name="webview_debugging_summary">מאפשר למחשב עם ניפוי באגים ב-USB לבדוק ולשלוט בדף (chrome://inspect). כדאי לכבות בסיום.</string>
+    <string name="ads_hidden_title">פרסומות שהוסרו</string>
+    <string name="ads_hidden_summary">פיד: %1$d · Reels: %2$d, מאז שהאפליקציה נפתחה</string>
+    <string name="open_web_links_in_app_title">פתיחת קישורים לאתרים באפליקציה</string>
+    <string name="open_web_links_in_app_summary">הצגה בכרטיסיית דפדפן מעל האפליקציה במקום מעבר לאפליקציה אחרת. הכרטיסייה לא משתמשת בהתחברות שלך לפייסבוק כאן.</string>
+    <string name="export_settings_summary">שמירת ההגדרות שלך בקובץ</string>
+    <string name="import_settings_summary">שחזור הגדרות מקובץ שיוצא</string>
+    <string name="settings_exported">ההגדרות יוצאו</string>
+    <string name="settings_export_failed">לא ניתן היה לייצא את ההגדרות</string>
+    <string name="settings_import_failed">זה לא קובץ הגדרות של Astryxbook</string>
+    <plurals name="settings_imported">
+        <item quantity="one">יובאה %1$d הגדרה</item>
+        <item quantity="two">יובאו %1$d הגדרות</item>
+        <item quantity="other">יובאו %1$d הגדרות</item>
+    </plurals>
+    <!-- Settings sections -->
+    <string name="settings_section_feed">פיד</string>
+    <string name="settings_section_appearance">מראה</string>
+    <string name="settings_section_video">וידאו</string>
+    <string name="settings_section_messages_links">הודעות וקישורים</string>
+    <string name="settings_section_privacy">פרטיות ואבטחה</string>
+    <string name="settings_section_backup">גיבוי</string>
+    <string name="reload_to_apply">טעינה מחדש להחלה</string>
+    <string name="hide_from_feed_title">הסתרה מהפיד</string>
+    <string name="amoled_black_summary">רקע שחור מלא במצב הכהה של פייסבוק (תפריט פייסבוק › מצב כהה)</string>
+    <string name="text_size_layout_note">מגדיל או מקטין את הדפים של פייסבוק: טקסט, תמונות וכפתורים יחד, כך ששום דבר לא חופף.</string>
+    <string name="app_lock_open_security_settings">כדי להשתמש בנעילת אפליקציה, צריך להגדיר נעילת מסך במכשיר. אפשר להקיש כדי לפתוח את הגדרות האבטחה.</string>
+    <string name="open_links_hint_text">במסך הבא, צריך להקיש על ״הוספת קישור״ ולבחור את כל הקישורים של פייסבוק.</string>
+    <string name="open_links_hint_continue">המשך</string>
+
+    <!-- Links into other apps -->
+    <string name="external_link_text">הקישור הזה פותח אפליקציה אחרת בטלפון (%1$s).</string>
+    <string name="no_app_for_link">אין בטלפון אפליקציה שיכולה לפתוח את הקישור הזה</string>
+    <string name="messenger_link_title">לקרוא את ההודעות כאן?</string>
+    <string name="messenger_link_text">פייסבוק רוצה לפתוח את אפליקציית Messenger. עם ההגדרה ״Messages in desktop mode״ אפשר לקרוא ולשלוח הודעות באפליקציה הזאת במקום.</string>
+    <string name="messenger_link_use_desktop">שימוש במצב מחשב</string>
+    <string name="messenger_link_open_app">פתיחת Messenger</string>
+
+    <!-- Sharing and downloads -->
+    <string name="share_via">שיתוף באמצעות…</string>
+    <string name="navigate_back">חזרה</string>
+    <string name="ad_removed_title">הפרסומת הוסרה</string>
+    <string name="ad_removed_text">תוכן ממומן הוסר</string>
+    <string name="pip_play">הפעלה</string>
+    <string name="pip_pause">השהיה</string>
+    <string name="download_open">פתיחה</string>
+    <string name="download_already_saved">כבר נמצא בהורדות</string>
+
+    <!-- Text wrap on zoom (shown under Pinch to zoom) -->
+    <string name="text_wrap_on_zoom_title">גלישת טקסט בהגדלה</string>
+    <string name="text_wrap_on_zoom_summary">מתאים את הטקסט שמגדילים לרוחב המסך, בלי לגלול הצידה</string>
+
+    <!-- Start page (Feed section) -->
+    <string name="start_on_feeds_title">פתיחה בפידים</string>
+    <string name="start_on_feeds_summary">פתיחת האפליקציה ב\"פידים\" של פייסבוק, הפוסטים החדשים ראשונים, במקום בדף הבית</string>
+
+    <!-- Facebook notifications (Notifications section) -->
+    <string name="settings_section_notifications">התראות</string>
+    <string name="facebook_notifications_title">התראות מפייסבוק</string>
+    <string name="facebook_notifications_summary">כשהאפליקציה סגורה, בודקת כל 15 דקות אם יש התראות, הודעות ובקשות חברות חדשות, דרך החיבור שלך לפייסבוק באפליקציה</string>
+    <string name="facebook_notifications_denied">ההתראות של Astryxbook כבויות בהגדרות של Android</string>
+    <string name="facebook_notifications_channel">התראות מפייסבוק</string>
+    <!-- Share photos and videos into Facebook (share sheet entries and messages) -->
+    <string name="share_target_feed">פיד</string>
+    <string name="share_target_profile_picture">הגדרה כתמונת פרופיל</string>
+    <string name="share_target_group">הקבוצות שלך</string>
+    <string name="share_target_reel">Reels</string>
+    <string name="share_target_story">הסטורי שלך</string>
+    <string name="share_media_nothing_feed">מכאן אפשר לפרסם בפיד רק תמונות. סרטונים אפשר לשתף בסטורי.</string>
+    <string name="share_media_nothing_story">אין מה לשתף: סטורי מקבל תמונות וסרטונים.</string>
+    <string name="share_media_nothing_photos">אפשר לשתף כאן רק תמונות. סרטונים אפשר לשתף בסטורי או ב-Reel.</string>
+    <string name="share_media_nothing_reel">אין מה לשתף: Reels מקבלים סרטון.</string>
+    <string name="story_panel_done">סיום</string>
+    <plurals name="share_media_skipped">
+        <item quantity="one">פריט אחד לא נכלל (גדול מדי, יותר מדי פריטים או סוג שלא נתמך)</item>
+        <item quantity="two">%1$d פריטים לא נכללו (גדולים מדי, יותר מדי פריטים או סוג שלא נתמך)</item>
+        <item quantity="other">%1$d פריטים לא נכללו (גדולים מדי, יותר מדי פריטים או סוג שלא נתמך)</item>
+    </plurals>
+    <string name="share_media_no_composer">לא הצלחנו לפתוח את חלון הפרסום של פייסבוק. האם התחברת?</string>
+    <string name="share_media_failed">הדף של פייסבוק לא קיבל את הקבצים. אפשר לנסות דרך כפתור התמונה שלו.</string>
+    <string name="facebook_notification_text_title">הצגת תוכן ההתראות</string>
+    <string name="facebook_notification_text_summary">מוסיף את הטקסט של התראות פייסבוק חדשות (לא של צ\'אטים). מוסתר במסך הנעילה</string>
+    <plurals name="facebook_new_notifications">
+        <item quantity="one">התראה חדשה אחת בפייסבוק</item>
+        <item quantity="two">%1$s התראות חדשות בפייסבוק</item>
+        <item quantity="other">%1$s התראות חדשות בפייסבוק</item>
+    </plurals>
+    <plurals name="facebook_new_messages">
+        <item quantity="one">צ\'אט אחד שלא נקרא</item>
+        <item quantity="two">%1$s צ\'אטים שלא נקראו</item>
+        <item quantity="other">%1$s צ\'אטים שלא נקראו</item>
+    </plurals>
+    <plurals name="facebook_new_friend_requests">
+        <item quantity="one">בקשת חברות חדשה אחת</item>
+        <item quantity="two">%1$s בקשות חברות חדשות</item>
+        <item quantity="other">%1$s בקשות חברות חדשות</item>
+    </plurals>
+    <!-- Fork strings that upstream's strings.xml has no copy of here -->
+    <string name="webview_update_title">עדכון של Android System WebView</string>
+    <string name="webview_update_text">Astryxbook מציגה את פייסבוק באמצעות Android System WebView, והגרסה בטלפון הזה (%1$s) ישנה מדי: חלקים מפייסבוק לא יעבדו. נדרשת גרסה %2$d ומעלה.</string>
+    <string name="webview_update_open">עדכון</string>
+    <string name="webview_update_later">לא עכשיו</string>
+    <string name="share_media_adding_one">מוסיף את התמונה…</string>
+    <string name="share_media_adding_several">מוסיף %1$d תמונות…</string>
+    <string name="send_post_pick_chat">פתחו צ׳אט כדי לשלוח את הפוסט: הקישור שלו יוכנס לתיבת ההודעה.</string>
+    <string name="send_post_cancel">לא לשלוח את הפוסט</string>
+    <string name="posting_channel">פרסום</string>
+    <string name="story_posting">הסטורי שלך מתפרסם…</string>
+    <string name="story_posted">הסטורי שלך פורסם</string>
+    <string name="posting_view">הצגה</string>
+    <string name="story_post_failed">לא ניתן היה לפרסם את הסטורי. אפשר להקיש כדי לנסות שוב.</string>
+    <string name="story_post_interrupted">הסטורי לא פורסם: האפליקציה נסגרה בזמן הפרסום.</string>
+    <string name="post_posting">הפוסט שלך מתפרסם…</string>
+    <string name="post_posted">הפוסט שלך פורסם</string>
+    <string name="post_post_interrupted">הפוסט לא פורסם: האפליקציה נסגרה בזמן הפרסום.</string>
+    <string name="post_text_clip_label">טקסט הפוסט</string>
+    <string name="post_text_copied">הטקסט הועתק</string>
+    <string name="connection_retry">לנסות שוב</string>
+    <string name="connection_auto_retry">הדף ייטען שוב מעצמו כשהחיבור יחזור.</string>
+    <string name="attach_title">הוספה מתוך</string>
+    <string name="attach_files">תמונות וקבצים</string>
+    <string name="attach_take_photo">צילום תמונה</string>
+    <string name="attach_record_video">צילום סרטון</string>
+    <string name="attach_camera_denied">לא ניתנה הרשאה למצלמה, ולכן לא צולם דבר.</string>
+    <string name="attach_no_camera">לא נמצאה אפליקציית מצלמה.</string>
+    <string name="download_started">שומר בהורדות…</string>
+
+    <!-- The native share screen (NativeShareScreen) for a story or a feed post. -->
+    <string name="native_share_title_story">הסטורי שלך</string>
+    <string name="native_share_title_feed">יצירת פוסט</string>
+    <string name="native_share_close">סגירה</string>
+    <string name="native_share_edit_in_facebook">עריכה בפייסבוק</string>
+    <string name="native_share_add_text">הוספת טקסט</string>
+    <string name="native_share_done">סיום</string>
+    <string name="native_share_text_background">רקע לטקסט</string>
+    <string name="native_share_share_story">שיתוף לסטורי</string>
+    <string name="native_share_post">פרסום</string>
+    <string name="native_share_caption_hint">כתבו משהו על זה…</string>
+    <string name="native_share_sharing_story">הסטורי שלך משותף…</string>
+    <string name="native_share_sharing_post">מפרסם…</string>
+    <string name="native_share_failed">לא ניתן היה לשתף: הדף של פייסבוק לא הגיב. אפשר לסיים בעורך של פייסבוק, או לסגור.</string>
+    <string name="native_share_page">%1$d מתוך %2$d</string>
+    <string name="native_share_render_failed">לא ניתן היה להכין את התמונה עם הטקסט.</string>
+    <string name="native_share_alt_text">טקסט חלופי</string>
+    <string name="native_share_alt_text_hint">תארו את התמונה עבור מי שלא יכול לראות אותה</string>
+    <string name="native_share_ai_label">תווית AI: נוצר בעזרת AI</string>
+    <string name="settings_section_sharing">שיתוף</string>
+    <string name="native_share_setting_title">מסך שיתוף</string>
+    <string name="native_share_setting_desc">תמונות ששותפו לסטורי או לפיד נפתחות קודם במסך השיתוף של האפליקציה (טקסט, טקסט חלופי, תווית AI). כבוי: העורך של פייסבוק עצמה</string>
+    <string name="native_share_music">מוזיקה</string>
+    <string name="native_share_music_preparing">מכינים את הסטורי למוזיקה…</string>
+    <string name="native_share_music_unavailable">המוזיקה של פייסבוק לא זמינה כרגע. אפשר להוסיף אותה ב‑\"עריכה בפייסבוק\".</string>
+    <string name="native_share_music_search">חיפוש מוזיקה</string>
+    <string name="native_share_music_for_you">בשבילך</string>
+    <string name="native_share_music_loading">טוען שירים…</string>
+    <string name="native_share_music_none">לא נמצאו שירים</string>
+    <string name="native_share_music_play">נגן את %1$s</string>
+    <string name="native_share_music_starts">מתחיל ב‑%1$s</string>
+    <string name="native_share_music_remove">הסרת המוזיקה</string>
+    <string name="native_share_music_pause">השהה את %1$s</string>
+    <string name="native_share_music_playing">מתנגן %1$s</string>
+    <string name="native_share_music_paused">מושהה</string>
+    <string name="native_share_music_moving">מזיז את ההתחלה ל‑%1$s…</string>
+    <string name="native_share_music_clip_hint">הסטורי שלך מנגן את %1$d השניות המסומנות. גררו אותן, או הקישו על השיר, כדי לבחור.</string>
+    <string name="native_share_music_start_failed">לא ניתן היה להזיז את ההתחלה. נסו שוב.</string>
+    <string name="native_share_has_song">עם שיר</string>
+    <string name="native_share_songs_missing_title">לחלק מהתמונות אין שיר</string>
+    <string name="native_share_songs_missing_text">%1$d מתוך %2$d תמונות ישותפו בלי מוזיקה. כל תמונה היא סטורי נפרד, עם שיר משלה.</string>
+    <string name="native_share_songs_same">להשתמש ב„%1$s” לכולן</string>
+    <string name="native_share_songs_choose">לבחור שיר לכל תמונה</string>
+    <string name="native_share_songs_as_is">לשתף כמו שזה</string>
+    <string name="edit_post_photos">עריכת תמונות</string>
+</resources>

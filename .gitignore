@@ -19,7 +19,10 @@ local.properties
 .vscode/settings.json
 PR_BODY.md
 astryxbook-release.b64
-astryxbook-release.jks
+# Signing keys (the release key, the rotated and hybrid ones of issue 263): never committed. The
+# lineages in signing/ are public, and are.
+*.jks
+*.p12
 jacoco-debug.log
 
 # Signing keys

@@ -21,7 +21,12 @@ kotlin {
 
 extensions.configure<ApplicationExtension> {
     namespace = "com.eepiemi.materialbook"
-    compileSdk = 36
+    // 37.1: Compose 1.13 (BOM 2026.11.01) builds only against it or later.
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "com.ufoex.materialbook"
@@ -61,6 +66,10 @@ extensions.configure<ApplicationExtension> {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            // Signed with the debug key on purpose: a local release build is for testing (R8, the
+            // release smoke test) and installs on a device without the release key. It is NOT a
+            // distributable APK: create-release.yml re-signs the published one with the release
+            // keystore from the repository's secrets (KEYSTORE_FILE etc.).
             signingConfig = signingConfigs.getByName("debug")
         }
         debug {
@@ -113,6 +122,10 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.session)
+    implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.androidx.biometric)
+    // BiometricPrompt needs a FragmentActivity; pinned so biometric's old fragment 1.2 isn't used.
+    implementation(libs.androidx.fragment.ktx)
     testImplementation(libs.playwright)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

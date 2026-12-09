@@ -4,17 +4,9 @@
  */
 
 (function() {
-  // Configuration
-  const CONFIG = {
-    buttonZIndex: 999999,
-    debug: false
-  };
-
-  // Global state
-  let isProcessing = false;
-  let currentContentContainer = null;
-  let lastDownloadedUrl = null;
-  const DOWNLOAD_BTN_ID = "materialbook-global-downloader";
+  // The viewers, the fallback picture, the button and the watch are shared with
+  // copy_to_clipboard.js (media_viewer.js, run before this).
+  const viewer = window.__astryxMediaViewer;
 
   // Capture real media URLs from the network. Videos streamed through MSE
   // have a blob: video.src that cannot be fetched; the actual .mp4 URLs are
@@ -128,195 +120,97 @@
     });
   }
 
-  // Selectors for finding media content
-  const SELECTORS = {
-    mediaElements: [
-      'div[role="dialog"] video:not([hidden])',
-      'div[role="dialog"] img[src*="fbcdn"]:not([width="16"]):not([hidden])',
-      'div.x1ey2m1c.x9f619.xds687c.x17qophe.x10l6tqk.x13vifvy[role="presentation"] video',
-      'div.x1ey2m1c.x9f619.xds687c.x17qophe.x10l6tqk.x13vifvy[role="presentation"] img[src*="fbcdn"]',
-      'div[data-pagelet="Story"] video',
-      'div[data-pagelet="ReelViewer"] video:not([hidden])',
-      'div[data-pagelet="ReelViewer"] img[src*="fbcdn"]',
-      'div[aria-label*="reel"] video',
-      'div[data-pagelet="ProfilePhoto"] img[src*="fbcdn"]'
-    ],
-    containers: [
-      'div[role="dialog"]',
-      'div[data-pagelet="Story"]',
-      'div[aria-label*="story"]',
-      '.story-viewer',
-      '.story_viewer',
-      'div.x1ey2m1c.x9f619.xds687c.x17qophe.x10l6tqk.x13vifvy[role="presentation"]',
-      'div[data-pagelet="ProfilePhoto"]',
-      'div[aria-label*="photo"]',
-      'div[data-pagelet*="ProfileAppSection"]'
-    ],
-    storyIndicators: [
-      'div[data-sigil="story-viewer"]',
-      'div[data-sigil="story-popup-header"]',
-      'div[data-sigil="story-tray-item"]',
-      ".story_body_container",
-      ".story_viewer",
-      ".story-container",
-      'div[aria-label*="highlight"]',
-      'div[aria-label*="Highlight"]',
-      'div.x1ey2m1c.x9f619.xds687c.x17qophe.x10l6tqk.x13vifvy[role="presentation"]',
-      'div[data-pagelet="ProfilePhoto"]'
-    ]
-  };
+  let currentContentContainer = null;
+  let lastDownloadedUrl = null;
+  const DOWNLOAD_BTN_ID = "materialbook-global-downloader";
 
-  // Utility functions
-  const debugLog = (...args) => CONFIG.debug && console.log("[ContentDownloader]", ...args);
+  // A viewer's media, by priority.
+  const MEDIA_ELEMENTS = [
+    'div[role="dialog"] video:not([hidden])',
+    'div[role="dialog"] img[src*="fbcdn"]:not([width="16"]):not([hidden])',
+    viewer.HIGHLIGHT + ' video',
+    viewer.HIGHLIGHT + ' img[src*="fbcdn"]',
+    'div[data-pagelet="Story"] video',
+    'div[data-pagelet="ReelViewer"] video:not([hidden])',
+    'div[data-pagelet="ReelViewer"] img[src*="fbcdn"]',
+    'div[aria-label*="reel"] video',
+    'div[data-pagelet="ProfilePhoto"] img[src*="fbcdn"]'
+  ];
 
-  const isElementVisible = (element) => {
+  // The share of the element that's on screen (0 to 1). A reel's video is taller than the screen,
+  // so "entirely on screen" never held for it and the download fell through to a still image.
+  const shareOnScreen = (element) => {
     const rect = element.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return false;
-
-    const vw = window.innerWidth || document.documentElement.clientWidth;
-    const vh = window.innerHeight || document.documentElement.clientHeight;
-
-    const visibleW = Math.min(rect.right, vw) - Math.max(rect.left, 0);
-    const visibleH = Math.min(rect.bottom, vh) - Math.max(rect.top, 0);
-    if (visibleW <= 0 || visibleH <= 0) return false;
-
-    return (visibleW * visibleH) / (rect.width * rect.height) > 0.5;
+    if (rect.width <= 0 || rect.height <= 0) return 0;
+    const w = Math.min(rect.right, window.innerWidth) - Math.max(rect.left, 0);
+    const h = Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0);
+    return w > 0 && h > 0 ? (w * h) / (rect.width * rect.height) : 0;
   };
-
-
-  // Find the appropriate container for the content
-  const findContentContainer = (element) => {
-    if (!element) return null;
-
-    for (const selector of SELECTORS.containers) {
-      const container = element.closest(selector);
-      if (container) return container;
-    }
-
-    return element.parentElement;
+  const onScreenArea = (element) => {
+    const rect = element.getBoundingClientRect();
+    return shareOnScreen(element) * rect.width * rect.height;
   };
+  const MOSTLY_ON_SCREEN = 0.5;
 
-  // Get the current visible media element
+  const sourceOf = (element) => element.currentSrc || element.src || "";
+
+  // Of elements, the one taking the most of the screen (at least half of it showing).
+  const mostShown = (elements) => Array.from(elements)
+    .filter(el => sourceOf(el) && shareOnScreen(el) >= MOSTLY_ON_SCREEN)
+    .sort((a, b) => onScreenArea(b) - onScreenArea(a))[0];
+
+  // The media on screen: by selector priority, then the one taking the most of the screen (on
+  // Reels the next and previous reels are in the page too, mostly off screen), videos first.
   const getCurrentMediaElement = () => {
-    // Try each selector in order of priority
-    for (const selector of SELECTORS.mediaElements) {
-      const elements = document.querySelectorAll(selector);
-
-      // Find the first visible element
-      for (const element of elements) {
-        if (isElementVisible(element) && element.src) {
-          return element;
-        }
-      }
+    for (const selector of MEDIA_ELEMENTS) {
+      const element = mostShown(document.querySelectorAll(selector));
+      if (element) return element;
     }
 
-    // Fallback: look for any large visible media
-    return Array.from(
-      document.querySelectorAll('video:not([hidden]), img[src*="fbcdn"]:not([width="16"]):not([hidden])')
-    ).find(el => {
+    // Fallback: any large media on screen.
+    const large = (el) => {
       const rect = el.getBoundingClientRect();
-      return isElementVisible(el) && rect.width > 150 && rect.height > 150 && el.src;
-    });
+      return rect.width > 150 && rect.height > 150;
+    };
+    return mostShown(Array.from(document.querySelectorAll('video:not([hidden])')).filter(large)) ||
+      mostShown(Array.from(document.querySelectorAll('img[src*="fbcdn"]:not([width="16"]):not([hidden])')).filter(large));
   };
 
-  // Check if we are in a story or reel view
+  // A viewer's own address (a reel's and a video's too, not a Page's Videos tab, /NASA/videos/),
+  // or a viewer open in the page.
   const isInStoryOrReelView = () => {
-    // ponytail: back-navigation fires big batches on plain URLs — bail on the
-    // cheap string test before touching querySelector in the loop below.
-    if (!/\/stories\/|\/reel\/|\/videos\/|\/watch\/|\/photo|\/photos\/|\/highlights\//.test(window.location.href)) return false;
-    const url = window.location.href;
-    if (
-      url.includes("/stories/") ||
-      url.includes("/story.php") ||
-      url.includes("/reel/") ||
-      url.includes("/reels/") ||
-      url.includes("/reels_center") ||
-      url.includes("/videos/") ||
-      url.includes("/watch") ||
-      url.includes("/photo") ||
-      url.includes("/photos/") ||
-      url.includes("/highlights/")
-    ) {
-      return true;
-    }
-
-    // Element selectors check
-    for (const selector of SELECTORS.storyIndicators) {
-      if (document.querySelector(selector)) {
-        return true;
-      }
-    }
-
-    return false;
+    const path = window.location.pathname;
+    return viewer.atPhotoOrStory() ||
+      /\/reels?(\/|$)/.test(path) ||
+      path.includes("/story.php") ||
+      (/\/watch\/?$/.test(path) && window.location.search.length > 1) ||
+      /\/videos\/(?:[^/]+\/)?\d+/.test(path) ||
+      viewer.viewerOpen();
   };
 
-  // True when the current page/view is actually showing video (reel, story,
-  // watch, or a viewer dialog that contains a VISIBLE <video>). Facebook keeps
-  // stale video elements and whole viewers (hidden or offscreen) in the DOM
-  // after you leave a video; on a photo view the downloader must never pick
-  // those up, or a photo download would return the previous video.
-  const isInVideoView = () => {
-    const url = window.location.href;
-    if (
-      url.includes("/reel/") ||
-      url.includes("/reels") ||
-      url.includes("/watch") ||
-      url.includes("/videos/") ||
-      url.includes("/story.php") ||
-      url.includes("/stories/")
-    ) {
-      return true;
-    }
-    const videoViewers = [
-      'div[role="dialog"]',
-      'div[data-pagelet="Story"]',
-      'div[data-pagelet="ReelViewer"]',
-      'div.x1ey2m1c.x9f619.xds687c.x17qophe.x10l6tqk.x13vifvy[role="presentation"]'
-    ];
-    for (const selector of videoViewers) {
-      const container = document.querySelector(selector);
-      if (!container) continue;
-      const videos = container.querySelectorAll("video:not([hidden])");
-      for (const video of videos) {
-        if (isElementVisible(video)) return true;
-      }
-    }
-    return false;
+  // Facebook plays videos through Media Source Extensions, so a <video>'s src is a blob: URL
+  // that fetch() can't read. The player around it (data-mcomponent="MVideo") carries the whole
+  // file, video and audio in one MP4, in data-video-url: download that, whenever it's there
+  // (a reel's own https source may be a video-only stream).
+  const mediaUrl = (element) => {
+    const src = sourceOf(element);
+    if (element.tagName !== "VIDEO") return src;
+    const player = element.closest("[data-video-url]");
+    const url = player && player.getAttribute("data-video-url");
+    if (url && url.startsWith("https://")) return url;
+    return src && !src.startsWith("blob:") ? src : null;
   };
 
-  // Find the current video element, even when it is covered by its poster
-  // image (paused videos) or sits inside the story/reel viewer. Only videos
-  // that are genuinely in view can be selected: a stale (hidden or offscreen)
-  // <video> left in the DOM by Facebook must never win over the photo the user
-  // is actually looking at.
-  const findVideoInView = () => {
-    if (!isInVideoView()) return null;
-
-    const visible = Array.from(
-      document.querySelectorAll("video:not([hidden])")
-    ).filter(el => isElementVisible(el));
-
-    if (visible.length === 0) return null;
-    if (visible.length === 1) return visible[0];
-    // Reels keep their neighbours' videos in the page: the one most on screen is the one being watched.
-    const shown = (v) => { const r = v.getBoundingClientRect(); return Math.max(0, Math.min(r.right, innerWidth) - Math.max(r.left, 0)) * Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)); };
-    if (document.querySelector('.vscroller')) return visible.sort((a, b) => shown(b) - shown(a))[0];
-
-    const viewerSelectors = [
-      'div[role="dialog"]',
-      'div[data-pagelet="Story"]',
-      'div[data-pagelet="ReelViewer"]',
-      'div[aria-label*="story"]',
-      'div[aria-label*="reel"]',
-      'div.x1ey2m1c.x9f619.xds687c.x17qophe.x10l6tqk.x13vifvy[role="presentation"]'
-    ];
-    for (const selector of viewerSelectors) {
-      const container = document.querySelector(selector);
-      if (!container) continue;
-      const inViewer = visible.find(v => v.closest && v.closest(selector));
-      if (inViewer) return inViewer;
+  // Tells the app a video couldn't be downloaded, so the user sees a message instead of nothing.
+  const reportVideoFailure = () => {
+    endBusy();
+    const listener = window.AstryxDownloads;
+    const bridge = window.DownloadBridge;
+    if (listener) {
+      listener.postMessage(JSON.stringify({ failed: "video" }));
+    } else if (bridge && bridge.downloadFailed) {
+      bridge.downloadFailed();
     }
-    return null;
   };
 
   // Return the URL captured for this video element, only if it still matches
@@ -376,11 +270,11 @@
     return buckets;
   };
 
-  // FaceboostDownloads: the app's Facebook-only message listener; DownloadBridge: older
-  // WebViews and older app versions.
-  const dlHas = (name) => !!(window.FaceboostDownloads || (window.DownloadBridge && window.DownloadBridge[name]));
+  // FaceboostDownloads -> AstryxDownloads: the app's Facebook-only message listener; DownloadBridge: older
+  // WebViews. Faceboost's muxing download takes {call, a, b} messages (downloadUrl with the captured tracks).
+  const dlHas = (name) => !!(window.AstryxDownloads || (window.DownloadBridge && window.DownloadBridge[name]));
   const dlCall = (name, a, b) => {
-    if (window.FaceboostDownloads) window.FaceboostDownloads.postMessage(JSON.stringify({ call: name, a: a, b: b }));
+    if (window.AstryxDownloads) window.AstryxDownloads.postMessage(JSON.stringify({ call: name, a: a, b: b }));
     else if (window.DownloadBridge && window.DownloadBridge[name]) window.DownloadBridge[name](a, b);
   };
 
@@ -477,162 +371,14 @@
   const downloadVideo = (videoEl) => {
     resolveVideoUrl(videoEl, (url) => {
       if (!url) {
-        debugLog("No downloadable video URL found");
         endBusy();
         if (dlHas("toast")) {
           dlCall("toast", "Impossible de récupérer l'URL vidéo. Relance la lecture puis réessaie.");
         }
         return;
       }
-      if (dlHas("downloadUrl")) {
-        sendCandidates(videoEl);
-      } else {
-        downloadBase64(sanitizeVideoUrl(url), "video/mp4");
-      }
+      sendCandidates(videoEl);
     });
-  };
-
-  // Download media from URL. mediaElement is the element the URL came from,
-  // used to resolve blob: video sources to the URL captured for that element
-  // (never a global, possibly stale, last-captured URL).
-  const downloadMedia = (url, mediaElement) => {
-    if (!url || typeof url !== "string") return;
-
-    const isVideo = /\.(mp4|m4v)(\?|$)/i.test(url) || url.startsWith("blob:");
-
-    if (isVideo) {
-      let realUrl = url;
-      if (url.startsWith("blob:")) {
-        realUrl = knownUrlFor(mediaElement);
-      }
-
-      if (!realUrl) {
-        debugLog("No downloadable video URL found for blob source");
-        return;
-      }
-
-      if (dlHas("downloadUrl")) {
-        // Stream the file natively to avoid loading large videos in memory.
-        sendCandidates(mediaElement);
-      } else {
-        downloadBase64(sanitizeVideoUrl(realUrl), "video/mp4");
-      }
-      return;
-    }
-
-    downloadBase64(url, "image/jpeg");
-  };
-
-  const downloadBase64 = (url, fallbackMime) => {
-    fetch(url)
-      .then(response => response.blob())
-      .then(blob => {
-        if (dlHas("downloadBase64File")) {
-          const reader = new FileReader();
-          reader.onloadend = function() {
-            if (reader.result) {
-              dlCall("downloadBase64File", reader.result, blob.type || fallbackMime || "image/jpeg");
-            }
-          };
-          reader.readAsDataURL(blob);
-        }
-      })
-      .catch(err => {
-        console.error("Error downloading media:", err);
-      });
-  };
-
-  // Extract and download videos or images
-  const extractAndDownloadMedia = () => {
-    // When a video view is genuinely active (reel/story/watch viewer with a
-    // VISIBLE <video>), the video is what the user is looking at: download it
-    // even if a poster image is present. Elsewhere, prefer the media in the
-    // CURRENT viewer dialog (a photo) — a stale video element left in the DOM
-    // must never hijack a photo download.
-    if (isInVideoView()) {
-      const videoElement = findVideoInView();
-      if (videoElement && videoElement.src !== lastDownloadedUrl) {
-        downloadVideo(videoElement);
-        lastDownloadedUrl = videoElement.src;
-        return;
-      }
-    }
-
-    // Prefer the media in the CURRENT viewer: what the user is actually
-    // looking at decides photo vs video.
-    const mediaElement = getCurrentMediaElement();
-
-    if (mediaElement && mediaElement.src && mediaElement.src !== lastDownloadedUrl) {
-      if (mediaElement.tagName === "VIDEO") {
-        downloadVideo(mediaElement);
-      } else {
-        downloadMedia(mediaElement.src, mediaElement);
-      }
-      lastDownloadedUrl = mediaElement.src;
-      return;
-    }
-
-    // Fallback: a page-wide video, but only when a video is genuinely in view
-    // (isInVideoView). This keeps a stale <video> element left in the DOM by
-    // Facebook from hijacking a photo download.
-    const videoElement = findVideoInView();
-    if (videoElement && videoElement.src !== lastDownloadedUrl) {
-      downloadVideo(videoElement);
-      lastDownloadedUrl = videoElement.src;
-      return;
-    }
-
-    // Get container to search in
-    const container = currentContentContainer || document.body;
-
-    // If no video, try with images
-    const images = Array.from(container.querySelectorAll("img"))
-      .filter(img =>
-        img.src &&
-        !img.src.includes("data:image") &&
-        img.src !== lastDownloadedUrl
-      )
-      .filter(img => {
-        const rect = img.getBoundingClientRect();
-        return rect.width >= 100 && rect.height >= 100 && isElementVisible(img);
-      })
-      .sort((a, b) => {
-        const areaA = a.getBoundingClientRect().width * a.getBoundingClientRect().height;
-        const areaB = b.getBoundingClientRect().width * b.getBoundingClientRect().height;
-        return areaB - areaA; // Largest first
-      });
-
-    if (images.length > 0) {
-      downloadMedia(images[0].src);
-      lastDownloadedUrl = images[0].src;
-      return;
-    }
-
-    // Try background images as last resort
-    const backgroundElements = Array.from(container.querySelectorAll("*"));
-
-    for (const el of backgroundElements) {
-      const style = window.getComputedStyle(el);
-      const bgImage = style.backgroundImage;
-
-      if (
-        bgImage &&
-        bgImage !== "none" &&
-        (bgImage.includes("fbcdn.net") || bgImage.includes("fbsbx.com"))
-      ) {
-        const imageUrl = bgImage.replace(/^url\(['"](.+)['"]\)$/, "$1");
-
-        if (imageUrl !== lastDownloadedUrl) {
-          downloadMedia(imageUrl);
-          lastDownloadedUrl = imageUrl;
-          return;
-        }
-      }
-    }
-
-    // Nothing found
-    debugLog("No media content found to download");
-    endBusy();
   };
 
   // The button pulses from the tap until the native side says the file is saved (or failed): window.__mbDownloadDone.
@@ -651,206 +397,132 @@
     busyTimer = setTimeout(endBusy, 120000);
   };
   window.__mbDownloadDone = endBusy;
+  const busyStyle = document.createElement("style");
+  busyStyle.textContent = `
+    #${DOWNLOAD_BTN_ID}.mb-busy { animation: mb-dl-busy .9s ease-in-out infinite; pointer-events: none; }
+    @keyframes mb-dl-busy {
+      0%, 100% { transform: scale(1); background-color: rgba(0, 0, 0, 0.7); }
+      50% { transform: scale(.84); background-color: rgba(24, 119, 242, 0.9); }
+    }`;
+  document.head.appendChild(busyStyle);
 
-  // Create and manage download button
-  const createDownloadButton = () => {
-    // Add CSS for the button
-    const css = `
-      #${DOWNLOAD_BTN_ID} {
-        position: fixed;
-        top: 70px;
-        right: 15px;
-        width: 40px;
-        height: 40px;
-        background-color: rgba(0, 0, 0, 0.7);
-        color: white;
-        border-radius: 50%;
-        z-index: ${CONFIG.buttonZIndex};
-        border: none;
-        display: none;
-        align-items: center;
-        justify-content: center;
-        font-size: 20px;
-        box-shadow: 0 2px 5px rgba(0,0,0,0.3);
-        cursor: pointer;
-        background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 960 960" fill="white"><path d="M480,640L280,440L336,384L440,488L440,160L520,160L520,488L624,384L680,440L480,640ZM240,800Q207,800 183.5,776.5Q160,753 160,720L160,600L240,600L240,720Q240,720 240,720Q240,720 240,720L720,720Q720,720 720,720Q720,720 720,720L720,600L800,600L800,720Q800,753 776.5,776.5Q753,800 720,800L240,800Z"/></svg>');
-        background-repeat: no-repeat;
-        background-position: center;
-        background-size: 24px;
-      }
-      #${DOWNLOAD_BTN_ID}.visible {
-        display: flex !important;
-      }
-      /* until the file is saved: pulses (background-color only: the arrow is the background image) */
-      #${DOWNLOAD_BTN_ID}.mb-busy {
-        animation: mb-dl-busy .9s ease-in-out infinite;
-        pointer-events: none;
-      }
-      @keyframes mb-dl-busy {
-        0%, 100% { transform: scale(1); background-color: rgba(0, 0, 0, 0.7); }
-        50% { transform: scale(.84); background-color: rgba(24, 119, 242, 0.9); }
-      }
-    `;
+  // Download media from URL. An https address goes to the app (the app's message listener), which
+  // fetches it itself and writes it to Downloads as it arrives: read here and handed over whole as
+  // one base64 string, a long video ran the app out of memory. A blob: or data: one is read here.
+  const downloadMedia = (url, isVideo) => {
+    if (window.AstryxDownloads && /^https:\/\//.test(url)) {
+      window.AstryxDownloads.postMessage(JSON.stringify({ url: url, video: !!isVideo }));
+      return;
+    }
+    fetch(url)
+      .then(response => {
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        return response.blob();
+      })
+      .then(blob => {
+        // AstryxDownloads: the app's Facebook-only message listener;
+        // DownloadBridge: older WebViews and older app versions.
+        const listener = window.AstryxDownloads;
+        const bridge = window.DownloadBridge;
+        if (listener || (bridge && bridge.downloadBase64File)) {
+          const reader = new FileReader();
+          reader.onloadend = function() {
+            if (!reader.result) return;
+            const mimeType = blob.type || (isVideo ? "video/mp4" : "image/jpeg");
+            if (listener) {
+              listener.postMessage(JSON.stringify({ data: reader.result, mimeType: mimeType }));
+            } else {
+              bridge.downloadBase64File(reader.result, mimeType);
+            }
+          };
+          reader.readAsDataURL(blob);
+        }
+      })
+      .catch(err => {
+        console.error("Error downloading media:", err);
+        if (isVideo) reportVideoFailure();
+      });
+  };
 
-    const style = document.createElement("style");
-    style.textContent = css;
-    document.head.appendChild(style);
+  // Downloads a <video> or <img>; false when it's the one just downloaded.
+  const downloadElement = (element) => {
+    const isVideo = element.tagName === "VIDEO";
+    const url = mediaUrl(element);
+    if (isVideo && !url) {
+      // No whole file in the page (blob: source): resolve the captured tracks and let the app mux them.
+      if (sourceOf(element) === lastDownloadedUrl) return false;
+      lastDownloadedUrl = sourceOf(element);
+      downloadVideo(element);
+      return true;
+    }
+    if (!url) return false;
+    if (url === lastDownloadedUrl) return false;
+    downloadMedia(url, element.tagName === "VIDEO");
+    lastDownloadedUrl = url;
+    return true;
+  };
 
-    // Create button element
-    const btn = document.createElement("button");
-    btn.id = DOWNLOAD_BTN_ID;
-    btn.setAttribute("aria-label", "Download content");
+  // Extract and download videos or images
+  const extractAndDownloadMedia = () => {
+    // Find current media element
+    const mediaElement = getCurrentMediaElement();
 
-    btn.addEventListener("click", () => {
+    if (mediaElement && sourceOf(mediaElement) && downloadElement(mediaElement)) return;
+
+    // Get container to search in
+    const container = currentContentContainer || document.body;
+
+    // Find videos first: the one on screen, not the first in the page.
+    const videoElement = mostShown(container.querySelectorAll("video:not([hidden])"));
+    if (videoElement && downloadElement(videoElement)) return;
+
+    // No video: the largest image there, then a background image.
+    const imageUrl = viewer.fallbackImageUrl(container, lastDownloadedUrl, false);
+    if (imageUrl) {
+      downloadMedia(imageUrl, false);
+      lastDownloadedUrl = imageUrl;
+    } else {
+      endBusy();
+    }
+  };
+
+  const BUTTON = {
+    id: DOWNLOAD_BTN_ID,
+    right: 15,
+    label: "Download content",
+    icon: "M480,640L280,440L336,384L440,488L440,160L520,160L520,488L624,384L680,440L480,640ZM240,800Q207,800 183.5,776.5Q160,753 160,720L160,600L240,600L240,720Q240,720 240,720Q240,720 240,720L720,720Q720,720 720,720Q720,720 720,720L720,600L800,600L800,720Q800,753 776.5,776.5Q753,800 720,800L240,800Z",
+    onClick: () => {
       // Reset state
       currentContentContainer = null;
       lastDownloadedUrl = null;
+      startBusy();
 
       // Find current media and container
       const mediaElement = getCurrentMediaElement();
       if (mediaElement) {
-        currentContentContainer = findContentContainer(mediaElement);
+        currentContentContainer = viewer.findContentContainer(mediaElement);
       }
 
-      startBusy();
       extractAndDownloadMedia();
-    });
-
-    document.body.appendChild(btn);
-
-    return btn;
+    }
   };
 
-  // Show/hide download button based on context
+  // Shows the button over a viewer with media on screen (or a highlight's), hides it elsewhere.
+  // Facebook's "Open app" buttons are hidden by scripts.js, with or without this script.
   const updateButtonVisibility = () => {
-    let btn = document.getElementById(DOWNLOAD_BTN_ID);
-    if (!btn) btn = createDownloadButton();
+    const btn = viewer.button(BUTTON);
+    let container = null;
 
     if (isInStoryOrReelView() && !isFeed()) {
       const mediaElement = getCurrentMediaElement();
-
-      // Always hide "Open in App" buttons
-      hideOpenAppButtons();
-
-      if (mediaElement) {
-        currentContentContainer = findContentContainer(mediaElement);
-        btn.classList.add("visible");
-        return;
-      }
-
-      // Special case for highlighted stories
-      const highlightedStoryContainer = document.querySelector(
-        'div.x1ey2m1c.x9f619.xds687c.x17qophe.x10l6tqk.x13vifvy[role="presentation"]'
-      );
-
-      if (highlightedStoryContainer) {
-        const mediaInHighlight = highlightedStoryContainer.querySelector(
-          'video, img[src*="fbcdn"]'
-        );
-
-        if (mediaInHighlight && isElementVisible(mediaInHighlight)) {
-          currentContentContainer = highlightedStoryContainer;
-          btn.classList.add("visible");
-          return;
-        }
-      }
+      container = mediaElement
+        ? viewer.findContentContainer(mediaElement)
+        : viewer.highlightShowing('video, img[src*="fbcdn"]');
     }
 
-    // Hide button if not in relevant view
-    btn.classList.remove("visible");
-    currentContentContainer = null;
+    currentContentContainer = container;
+    btn.classList.toggle("visible", !!container);
   };
 
-  const hideOpenAppButtons = (root = document) => {
-        // Find all div[role="button"] elements
-        const buttons = root.querySelectorAll('div[role="button"]');
-
-        buttons.forEach(button => {
-          // Check if it contains div.fl.ac with a span containing the 󱥬 symbol
-          const flAcDiv = button.querySelector('div.fl.ac');
-
-          if (flAcDiv) {
-            const span = flAcDiv.querySelector('span');
-            if (span && span.textContent.includes('󱥬')) {
-              button.style.display = 'none';
-            }
-          }
-        });
-  };
-
-  // Main processing function
-  const processPage = () => {
-    if (isProcessing) return;
-    isProcessing = true;
-
-    try {
-      updateButtonVisibility();
-    } finally {
-      isProcessing = false;
-    }
-  };
-
-  // Initialize
-  const init = () => {
-    // Reset state
-    currentContentContainer = null;
-    lastDownloadedUrl = null;
-
-    // Initial check
-    processPage();
-
-    // Set up DOM observer
-    const observer = new MutationObserver(mutations => {
-      const hasRelevantChanges = mutations.some(
-        mutation =>
-          (mutation.type === "childList" && mutation.addedNodes.length > 0) ||
-          (mutation.type === "attributes" &&
-            (mutation.target.tagName === "VIDEO" ||
-             mutation.target.tagName === "IMG"))
-      );
-      if (hasRelevantChanges) processPage();
-    });
-
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ["src", "style", "class"]
-    });
-  };
-
-  // Start when document is ready
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
-  }
-
-  // Debug hook used from CDP / chrome://inspect to inspect which media URLs
-  // were captured and how they would be classified. No-op in production.
-  window.__materialbookCaptured = () => {
-    const summarize = (u) => {
-      const k = classifyMediaUrl(u);
-      let vtag = "";
-      const { tag, vtag: vt } = decodeEfg(u);
-      vtag = vt;
-      return { kind: k, tag, vtag, url: u.slice(0, 160) };
-    };
-    const byEl = [];
-    videoUrlByElement.forEach((list, el) => {
-      byEl.push({
-        src: (el.currentSrc || el.src || "").slice(0, 80),
-        items: list.map((e) => ({
-          kind: e.kind,
-          at: new Date(e.at).toISOString().slice(11, 19),
-          src: (e.src || "").slice(0, 80),
-          url: e.url.slice(0, 160)
-        }))
-      });
-    });
-    return {
-      global: capturedMediaUrls.slice(-15).map((e) => summarize(e.url)),
-      byElement: byEl
-    };
-  };
+  viewer.watch(updateButtonVisibility, ["VIDEO", "IMG"]);
 })();
