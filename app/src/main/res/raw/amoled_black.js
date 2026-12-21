@@ -19,6 +19,8 @@
                      document.querySelector('[data-bloks-name]') !== null;
     const meta = document.querySelector('meta[name="theme-color"]');
     const content = meta?.getAttribute('content')?.toLowerCase().trim();
+    // Facebook served the light variant of a bloks screen (account picker, checkpoint...): its dark text is on black here.
+    if (hasBloks && document.documentElement.classList.contains('wbloks_10')) return true;
     if (hasBloks && (content === '#ffffff' || content === '#3b5998' || content === '#f0f2f5')) return true;
     return /(\/login\/?|\/cookie\/|consent\.redirect|onboard)/i.test((location.pathname || '') + (location.search || ''));
   }
@@ -191,6 +193,7 @@
   function loginAndCookieCSS() {
     const style = document.createElement('style');
     style.textContent = `
+      .wbloks_10, .wbloks_11 { --wbloks-screen-wrapper-bg: #000; --wbloks-cds-surface-background: #000; }
       .wbloks_11 {
           --wbloks-cds-overlay-alpha-80: rgba(0, 0, 0, 0.5);
           --wbloks-cds-surface-background: #000;
@@ -248,6 +251,7 @@
       roots.forEach(root => { if (root.isConnected) processStyles(root); });
       // only when what it reads changed: the theme color, or a login / cookie screen coming up
       if (roots.some(root => root.isConnected && within(root, THEME_COLOR_PARTS).length)) fixThemeColor();
+      else if (isLightScreen) lightenLoginText(); // text whose style arrives later, in spans with no wbloks class
     });
   }).observe(document.documentElement, {
     childList: true,

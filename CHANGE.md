@@ -167,3 +167,8 @@ I REALLY hope you enjoy what has become the biggest project of my life! 🥹* Fi
 * Fix: A long photo opened from the feed is shown whole the first time, not cut off until you reopen it.
 * Fix: The profile picture beside "What's on your mind" no longer stretches across the row on some starts.
 * Tweak: The feed asks for the next posts five screens ahead instead of thirty, so it keeps up with a fast scroll without loading hundreds of posts (less CPU and memory).
+* Fix: The tab bar (Home, Friends, Messages...) is no longer left behind the top bar as an empty black band when its first tab is called "Feed de inicio" (the match was case sensitive).
+* Fix: Facebook's account and login screens in AMOLED black no longer show dark text on black or a white screen (the light variant of those screens is detected and recoloured).
+* Feature: The settings button in the reels viewer hides with the other reel buttons when you tap the eye.
+* Tweak: After an update the app clears the page cache and Facebook's screen width cookie once, so pages are not laid out wider than the screen (like zoomed in) because of a value left from before. You stay logged in.
+* Tweak: The bug report form asks for a screenshot of the installed version.

@@ -15,12 +15,16 @@ body:
         - label: This issue is specific to Faceboost ,i.e., not a bug of Facebook.
           required: true
           
-  - type: input
+  - type: textarea
     id: app_version
     attributes:
       label: App version
-      description: In the app, extra settings > Backup and updates.
-      placeholder: e.g. 1.2.21
+      description: |
+        Attach a screenshot that shows the installed version, either:
+        - the app's settings, Backup and updates, where it says "Current version", or
+        - the app's info in Android's system settings (Settings > Apps > Faceboost), where it says the version.
+        Drag the image into this box. You can also type the version (e.g. 1.2.25).
+      placeholder: Attach the screenshot here, and/or type the version
     validations:
       required: true
 

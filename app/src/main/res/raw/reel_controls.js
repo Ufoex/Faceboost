@@ -219,13 +219,13 @@
         'html.mb-hide-reel-ui .vscroller{transform:translateY(calc(-1 * var(--mb-up,0px)));transition:transform .3s ease}';
     document.head.appendChild(style);
     // Button feedback: shrink while pressed, small bounce on tap.
-    style.textContent += '#mb-reel-hide,#mb-reel-fit,#mb-reel-auto,#mb-reel-audio,#materialbook-global-downloader{transition:transform .12s ease-out,background .2s,left .2s ease,top .2s ease,opacity .3s ease}' +
+    style.textContent += '#mb-reel-hide,#mb-reel-fit,#mb-reel-auto,#mb-reel-audio,#materialbook-global-downloader,#custom-settings-btn-reels{transition:transform .12s ease-out,background .2s,left .2s ease,top .2s ease,opacity .3s ease}' +
         // closing the viewer (reel_transition.js): the buttons go with the animation, not after it
         'html.mb-closing #mb-reel-hide,html.mb-closing #mb-reel-fit,html.mb-closing #mb-reel-auto,html.mb-closing #mb-reel-audio,html.mb-closing #materialbook-global-downloader,html.mb-closing #mb-reel-controls{opacity:0 !important;pointer-events:none !important;transition:opacity .12s ease !important}' +
         // in the reel viewer the download button waits, unseen, for its place (see layoutBtns)
         'html.mb-in-reels #materialbook-global-downloader:not([data-mb-placed]){opacity:0 !important}' +
         // icons hidden: only the eye stays
-        'html.mb-hide-reel-ui #mb-reel-fit,html.mb-hide-reel-ui #mb-reel-auto,html.mb-hide-reel-ui #mb-reel-audio,html.mb-hide-reel-ui #materialbook-global-downloader{opacity:0 !important;pointer-events:none !important}' +
+        'html.mb-hide-reel-ui #mb-reel-fit,html.mb-hide-reel-ui #mb-reel-auto,html.mb-hide-reel-ui #mb-reel-audio,html.mb-hide-reel-ui #materialbook-global-downloader,html.mb-hide-reel-ui #custom-settings-btn-reels{opacity:0 !important;pointer-events:none !important}' +
         '#mb-reel-hide:active,#mb-reel-fit:active,#mb-reel-auto:active,#mb-reel-audio:active,#materialbook-global-downloader:active{transform:scale(.82);background-color:rgba(255,255,255,.28) !important}' +
         // background-color, not the `background` shorthand: on the download button (its arrow is the background image) the
         // shorthand reset the image's position and it slid back to the centre; no square tap highlight over the round shape

@@ -231,6 +231,8 @@ class MainActivity : FragmentActivity() {
             ) settingsVM.desktopOrientation.value else "portrait",
         )
 
+        cleanAfterUpdate()
+
         // chrome://inspect on release builds is a developer setting (Settings: tap the
         // version seven times, then "WebView debugging"); debug builds always allow it.
         // Most PiP fixes in this fork were found through live DevTools sessions against
@@ -500,6 +502,27 @@ class MainActivity : FragmentActivity() {
     // even after the app restarted (WebView keeps session cookies; seen on the emulator). The
     // host-only one goes when PiP ends and whenever the app comes back out of PiP; Facebook writes
     // the window's size again as pages load.
+    // The first start after an update: the WebView's cache holds pages built for the old scripts, and Facebook's "wd" cookie
+    // (the screen width its server lays pages out for) can be left from another screen size (a release showed its pages 18%
+    // wider than the screen). The cache and that cookie go; the session (the other cookies) stays. Facebook writes "wd" again
+    // as soon as the next page loads.
+    private fun cleanAfterUpdate() {
+        val prefs = getSharedPreferences("app_state", MODE_PRIVATE)
+        if (prefs.getInt("cleaned_for_version", 0) == BuildConfig.VERSION_CODE) return
+        runCatching {
+            WebView(applicationContext).apply { clearCache(true); destroy() }
+            val cookies = CookieManager.getInstance()
+            for (host in listOf("https://m.facebook.com", "https://www.facebook.com", "https://facebook.com")) {
+                for (domain in listOf("", "; Domain=.facebook.com")) {
+                    cookies.setCookie(host, "wd=; Max-Age=0; Path=/$domain; Secure")
+                }
+            }
+            cookies.flush()
+            Log.d(TAG, "cache and wd cookie cleared after the update")
+        }
+        prefs.edit().putInt("cleaned_for_version", BuildConfig.VERSION_CODE).apply()
+    }
+
     private fun dropPipViewportCookie() {
         runCatching {
             val cookies = CookieManager.getInstance()

@@ -189,7 +189,7 @@
         const scroller = document.querySelector('div[data-type="vscroller"][data-is-pull-to-refresh-allowed="true"]');
 
         const hasLogo = navbar?.querySelector('div[aria-label*="Facebook"]');
-        const hasFeed = tabbar?.querySelector('div[aria-label*="feed"]');
+        const hasFeed = tabbar?.querySelector('div[aria-label*="feed" i]');
         const navbarHeight = navbar ? parseFloat(getComputedStyle(navbar).height) || parseFloat(navbar.style.height) || 0 : 0;
         const tabbarHeight = tabbar ? parseFloat(getComputedStyle(tabbar).height) || parseFloat(tabbar.style.height) || 0 : 0;
 
